@@ -501,11 +501,7 @@ async function selectWord(event,element) {
 }
 
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) {
-    alert("النطق غير مدعوم في هذا المتصفح.");
-    return;
-  }
+function speak(text, highlightStory = true) {
 
   speechSynthesis.cancel();
 
