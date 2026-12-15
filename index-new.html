@@ -407,11 +407,25 @@ async function selectWord(event,element) {
  activeWord=element;
  element.classList.add("active");
 
- const word=element.textContent.trim();
- document.getElementById("translation").textContent=
- "جاري ترجمة: "+word+" ... / Translating...";
+ const word=element.textContent.trim()
+  .replace(/^[^A-Za-z'-]+|[^A-Za-z'-]+$/g,"");
+
+ const box=document.getElementById("translation");
 
  speak(word);
+
+ box.innerHTML="جاري ترجمة: "+escapeHTML(word)+" ...";
+
+ const dictionary={
+  together:"معاً / سوياً",
+  because:"لأن",
+  although:"على الرغم من",
+  through:"من خلال",
+  enough:"كافٍ",
+  thought:"فكرة",
+  important:"مهم",
+  beautiful:"جميل"
+ };
 
  try {
   const url="https://api.mymemory.translated.net/get?q="
@@ -420,19 +434,36 @@ async function selectWord(event,element) {
   const response=await fetch(url);
   const data=await response.json();
 
-  const meaning=data.responseData?.translatedText;
+  let meaning=data.responseData?.translatedText;
 
-  if(meaning) {
-   document.getElementById("translation").textContent=
-    word+" = "+meaning;
-  } else {
-   document.getElementById("translation").textContent=
-    "لم أتمكن من الترجمة. حاول مرة أخرى.";
+  if(!meaning || meaning.trim().toLowerCase()===word.toLowerCase()) {
+   meaning=dictionary[word.toLowerCase()] || "";
   }
+
+  if(!meaning) {
+   meaning="لم أتمكن من الترجمة. حاول مرة أخرى.";
+  }
+
+  box.textContent=word+" = "+meaning;
+
+  const saveButton=document.createElement("button");
+  saveButton.textContent="⭐ احفظ الكلمة / Save Word";
+  saveButton.type="button";
+  saveButton.onclick=function() {
+   saveWord(word,meaning);
+   saveButton.textContent="✓ تم الحفظ / Saved";
+  };
+
+  box.appendChild(document.createElement("br"));
+  box.appendChild(saveButton);
+
  } catch(error) {
-  document.getElementById("translation").textContent=
-   "تعذر الاتصال بخدمة الترجمة. تحقق من الإنترنت.";
+  const meaning=dictionary[word.toLowerCase()] || "";
+  box.textContent=meaning
+   ? word+" = "+meaning
+   : "تعذر الاتصال بخدمة الترجمة. تحقق من الإنترنت.";
  }
+}
 }
 
 function speak(text) {
