@@ -528,7 +528,8 @@ function speak(text, highlightStory = true) {
     document.querySelectorAll("#storyText .word");
 
   utterance.onboundary = function(event) {
-    if (event.name !== "word") return;
+   if (!highlightStory) return;
+if (event.name !== "word") return;
     if (!Number.isFinite(event.charIndex)) return;
 
     const before = text.slice(0, event.charIndex);
