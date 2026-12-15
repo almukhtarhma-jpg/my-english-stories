@@ -437,12 +437,51 @@ function speak(text) {
 
  speechSynthesis.cancel();
 
- const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang="en-US";
- utterance.rate=Number(document.getElementById("speed").value);
+ document.querySelectorAll(".word.active")
+  .forEach(el=>el.classList.remove("active"));
+
+ const utterance = new SpeechSynthesisUtterance(text);
+ utterance.lang = "en-US";
+ utterance.rate = Number(document.getElementById("speed").value);
+
+ // تحديد الكلمة التي ينطقها الصوت
+ let words = text.match(/\S+/g) || [];
+ let wordIndex = 0;
+
+ utterance.onboundary = function(event) {
+  if(event.name === "word") {
+   const spokenWord = words[wordIndex];
+   wordIndex++;
+
+   if(!spokenWord) return;
+
+   document.querySelectorAll(".word.active")
+    .forEach(el=>el.classList.remove("active"));
+
+   const elements = document.querySelectorAll(".word");
+
+   const target = Array.from(elements).find(el =>
+    el.textContent.trim().toLowerCase() ===
+    spokenWord.replace(/[.,!?;:]/g,"").toLowerCase()
+   );
+
+   if(target) {
+    target.classList.add("active");
+    target.scrollIntoView({
+     behavior:"smooth",
+     block:"nearest"
+    });
+   }
+  }
+ };
+
+ utterance.onend = function() {
+  document.querySelectorAll(".word.active")
+   .forEach(el=>el.classList.remove("active"));
+ };
+
  speechSynthesis.speak(utterance);
 }
-
 function speakStory() {
  if(!currentStory) return;
  speak(currentStory.text);
