@@ -452,6 +452,7 @@ async function selectWord(event,element) {
   enough:"كافٍ",
   thought:"فكرة",
   important:"مهم",
+   difference:"اختلاف / فرق",
   beautiful:"جميل"
  };
 
@@ -474,9 +475,13 @@ async function selectWord(event,element) {
   // استخدام القاموس المحلي عند انقطاع الإنترنت
  }
 
- if(!meaning) {
-  meaning="لم أتمكن من الترجمة. حاول مرة أخرى.";
- }
+if(!meaning || meaning.includes("لم أتمكن من الترجمة")) {
+  meaning = dictionary[word.toLowerCase()] || "";
+}
+
+if(!meaning) {
+  meaning = "لم تتوفر ترجمة لهذه الكلمة.";
+}
 
  box.textContent=word+" = "+meaning;
 
