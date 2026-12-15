@@ -520,6 +520,7 @@ function loadVoices() {
 speechSynthesis.onvoiceschanged = loadVoices;
 loadVoices();
 
+
 function speak(text) {
   if (!("speechSynthesis" in window)) {
     alert("النطق غير مدعوم في هذا المتصفح.");
@@ -547,32 +548,35 @@ function speak(text) {
     utterance.lang = selectedVoice.lang;
   }
 
-  let words = text.match(/\S+/g) || [];
-  let wordIndex = 0;
-
   utterance.onboundary = function(event) {
-    if (event.name === "word") {
-      const spokenWord = words[wordIndex];
-      wordIndex++;
+    if (event.name !== "word") return;
 
-      if (!spokenWord) return;
+    const position = event.charIndex;
+    const before = text.slice(0, position);
 
-      document.querySelectorAll(".word.active")
+    const wordIndex = (before.match(/\S+/g) || []).length;
+
+    const spokenWords = text.match(/\S+/g) || [];
+    const spokenWord = spokenWords[wordIndex];
+
+    if (!spokenWord) return;
+
+    const target = Array.from(document.querySelectorAll("#storyText .word"))
+      .find((el, index) => {
+        const wordsBefore = text.split(/\s+/).slice(0, wordIndex);
+        return el.textContent.trim().toLowerCase() ===
+          spokenWord.replace(/[^A-Za-z'-]/g, "").toLowerCase();
+      });
+
+    if (target) {
+      document.querySelectorAll("#storyText .word.active")
         .forEach(el => el.classList.remove("active"));
 
-      const target = Array.from(document.querySelectorAll(".word"))
-        .find(el =>
-          el.textContent.trim().toLowerCase() ===
-          spokenWord.replace(/[.,!?;:]/g, "").toLowerCase()
-        );
-
-      if (target) {
-        target.classList.add("active");
-        target.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest"
-        });
-      }
+      target.classList.add("active");
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+      });
     }
   };
 
