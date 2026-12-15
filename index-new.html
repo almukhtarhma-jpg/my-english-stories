@@ -665,14 +665,81 @@ function startVocabularyQuiz() {
 
   const word = savedWords[quizWordIndex];
 
+  let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+
+const quizBox = document.createElement("div");
+quizBox.id = "vocabularyQuiz";
+quizBox.style.cssText =
+  "padding:15px;margin:15px 0;border:2px solid #16834f;border-radius:12px;text-align:center;";
+
+document.getElementById("vocabularyList")
+  .parentNode.insertBefore(
+    quizBox,
+    document.getElementById("vocabularyList")
+  );
+
+function startVocabularyQuiz() {
+  if (!savedWords.length) {
+    alert("احفظ بعض الكلمات أولاً.");
+    return;
+  }
+
+  quizQuestions = [...savedWords]
+    .sort(() => Math.random() - 0.5);
+
+  quizIndex = 0;
+  quizScore = 0;
+
+  showQuizQuestion();
+}
+
+function showQuizQuestion() {
+  if (quizIndex >= quizQuestions.length) {
+    quizBox.innerHTML = `
+      <h3>🏆 انتهى الاختبار!</h3>
+      <h2>نتيجتك: ${quizScore} / ${quizQuestions.length}</h2>
+      <p>أحسنت! استمر في تعلم الإنجليزية.</p>
+      <button onclick="startVocabularyQuiz()">إعادة الاختبار</button>
+    `;
+    return;
+  }
+
+  const word = quizQuestions[quizIndex];
+
   quizBox.innerHTML = `
     <h3>🧠 اختبر مفرداتي / Vocabulary Quiz</h3>
+    <p>الكلمة ${quizIndex + 1} من ${quizQuestions.length}</p>
     <h2>${escapeHTML(word.word)}</h2>
     <button onclick="showQuizAnswer()">إظهار الترجمة</button>
     <div id="quizAnswer"></div>
-    <button onclick="startVocabularyQuiz()">الكلمة التالية ➜</button>
   `;
 }
+
+function showQuizAnswer() {
+  const word = quizQuestions[quizIndex];
+
+  document.getElementById("quizAnswer").innerHTML = `
+    <h3>${escapeHTML(word.meaning)}</h3>
+    <button onclick="quizResult(true)">✅ أعرف الكلمة</button>
+    <button onclick="quizResult(false)">❌ لم أعرف</button>
+  `;
+}
+
+function quizResult(correct) {
+  if (correct) {
+    quizScore++;
+  }
+
+  quizIndex++;
+  showQuizQuestion();
+}
+
+quizBox.innerHTML = `
+  <h3>🧠 اختبر مفرداتي / Vocabulary Quiz</h3>
+  <button onclick="startVocabularyQuiz()">ابدأ الاختبار / Start Quiz</button>
+`;
 
 function showQuizAnswer() {
   if (quizWordIndex < 0 || !savedWords[quizWordIndex]) return;
