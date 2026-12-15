@@ -1,0 +1,539 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16794b">
+<title>My English Stories</title>
+
+<style>
+:root {
+  --green:#16834f;
+  --dark:#105c39;
+  --light:#eaf7ef;
+  --bg:#f5f8f6;
+  --white:#fff;
+  --text:#20342a;
+  --muted:#718078;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header {
+  background:linear-gradient(120deg,#105c39,#1c9a5d);
+  color:white;
+  padding:25px 6%;
+}
+.top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:15px;
+}
+.logo {font-size:23px;font-weight:bold}
+.logo span {color:#b9f4ce}
+header p {margin:8px 0 0;color:#e0f6e8}
+.container {max-width:1100px;margin:auto;padding:22px}
+.hero {
+  background:white;
+  border-radius:18px;
+  padding:25px;
+  margin-top:20px;
+  box-shadow:0 4px 18px #00000008;
+}
+.hero h1 {color:var(--dark);margin-top:0}
+.hero p {line-height:1.8;color:var(--muted)}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin:18px 0;
+}
+.stat {
+  background:var(--light);
+  padding:15px;
+  border-radius:13px;
+  text-align:center;
+}
+.stat strong {display:block;color:var(--green);font-size:23px}
+.stat small {color:var(--muted)}
+.section-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:25px 0 15px;
+}
+.section-title h2 {margin:0;color:var(--dark)}
+.filters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+button,select {
+  border:0;
+  border-radius:9px;
+  padding:11px 15px;
+  font-size:14px;
+  cursor:pointer;
+}
+button {background:var(--green);color:white}
+button:hover {background:var(--dark)}
+button.secondary {
+  background:var(--light);
+  color:var(--dark);
+}
+button.active {background:var(--dark);color:white}
+select {
+  background:white;
+  border:1px solid #dce8df;
+}
+.stories {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+.story-card {
+  background:white;
+  border-radius:15px;
+  padding:18px;
+  border:1px solid #e8eee9;
+  cursor:pointer;
+  transition:.2s;
+}
+.story-card:hover {
+  transform:translateY(-3px);
+  border-color:var(--green);
+}
+.level {
+  display:inline-block;
+  background:var(--light);
+  color:var(--green);
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+.story-card h3 {margin:13px 0 7px}
+.story-card p {color:var(--muted);font-size:14px}
+.reader,.vocabulary {
+  background:white;
+  padding:22px;
+  margin-top:22px;
+  border-radius:16px;
+  box-shadow:0 4px 18px #00000008;
+}
+.reader h2 {color:var(--dark)}
+.story-text {
+  direction:ltr;
+  text-align:left;
+  font-size:20px;
+  line-height:2.2;
+  padding:15px;
+  background:#fbfdfb;
+  border-radius:12px;
+}
+.word {
+  display:inline;
+  cursor:pointer;
+  border-radius:5px;
+  padding:2px 1px;
+}
+.word:hover,.word.active {
+  background:#ffed9e;
+  outline:1px solid #e8c85b;
+}
+.translation {
+  background:#eaf7ef;
+  border-right:4px solid var(--green);
+  padding:14px;
+  margin-top:15px;
+  border-radius:8px;
+  min-height:50px;
+  line-height:1.7;
+}
+.controls {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-top:15px;
+  align-items:center;
+}
+.controls label {font-size:14px}
+.controls input {width:100px}
+.vocabulary-list {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-top:15px;
+}
+.vocab-item {
+  background:var(--light);
+  padding:9px 12px;
+  border-radius:9px;
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.vocab-item button {
+  padding:4px 8px;
+  background:#d7eee0;
+  color:var(--dark);
+}
+footer {
+  text-align:center;
+  padding:30px;
+  color:var(--muted);
+  font-size:13px;
+}
+.hidden {display:none}
+@media(max-width:600px) {
+  .stats {grid-template-columns:repeat(3,1fr)}
+  .stat {padding:10px 4px}
+  .container {padding:13px}
+  .story-text {font-size:18px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="top">
+    <div>
+      <div class="logo">🌿 My English <span>Stories</span></div>
+      <p>Learn English, one story at a time</p>
+    </div>
+    <div>تعلم الإنجليزية بطريقة ممتعة</div>
+  </div>
+</header>
+
+<main class="container">
+
+<section class="hero">
+  <h1>مرحباً بك في عالم القصص الإنجليزية!</h1>
+  <p>
+    اقرأ القصص، انقر على أي كلمة لمعرفة معناها بالعربية،
+    واستمع إلى النطق الإنجليزي واحفظ الكلمات الجديدة.
+  </p>
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="storyCount">8</strong>
+      <small>قصص Stories</small>
+    </div>
+    <div class="stat">
+      <strong id="wordCount">0</strong>
+      <small>كلمات محفوظة Saved</small>
+    </div>
+    <div class="stat">
+      <strong>4</strong>
+      <small>مستويات Levels</small>
+    </div>
+  </div>
+</section>
+
+<div class="section-title">
+  <h2>📚 مكتبة القصص Story Library</h2>
+  <select id="levelFilter" onchange="renderStories()">
+    <option value="all">جميع المستويات All levels</option>
+    <option value="A1">مبتدئ A1</option>
+    <option value="A2">أساسي A2</option>
+    <option value="B1">متوسط B1</option>
+    <option value="B2">متقدم B2</option>
+  </select>
+</div>
+
+<div class="stories" id="stories"></div>
+
+<section class="reader hidden" id="reader">
+  <div class="section-title">
+    <h2 id="storyTitle"></h2>
+    <button class="secondary" onclick="closeStory()">إغلاق Close</button>
+  </div>
+
+  <span class="level" id="storyLevel"></span>
+
+  <p style="color:#718078">
+    انقر على أي كلمة لترجمتها وسماع نطقها.
+    Click any word to translate and listen.
+  </p>
+
+  <div class="story-text" id="storyText"></div>
+
+  <div class="translation" id="translation">
+    اختر كلمة من القصة / Select a word.
+  </div>
+
+  <div class="controls">
+    <button onclick="speakStory()">🔊 استمع للقصة Listen</button>
+    <button class="secondary" onclick="stopSpeech()">⏹ إيقاف Stop</button>
+    <label>
+      السرعة Speed:
+      <select id="speed">
+        <option value="0.7">0.7x</option>
+        <option value="0.85" selected>0.85x</option>
+        <option value="1">1x</option>
+        <option value="1.15">1.15x</option>
+      </select>
+    </label>
+  </div>
+</section>
+
+<section class="vocabulary">
+  <div class="section-title">
+    <h2>📖 كلماتي My Vocabulary</h2>
+    <button class="secondary" onclick="exportWords()">تصدير CSV</button>
+  </div>
+  <p style="color:#718078">
+    الكلمات التي تحفظها ستبقى في جهازك.
+    Your saved words stay on this device.
+  </p>
+  <div class="vocabulary-list" id="vocabularyList"></div>
+</section>
+
+</main>
+
+<footer>
+  My English Stories © 2026
+  <br>
+  Learn English with confidence 🌿
+</footer>
+
+<script>
+const stories = [
+{
+ id:1,level:"A1",title:"My Family",
+ text:"My name is Adam. I live with my family. I have a mother, a father, and one sister. We love each other. Every evening, we eat dinner together."
+},
+{
+ id:2,level:"A1",title:"My Daily Routine",
+ text:"I wake up early every morning. I brush my teeth and eat breakfast. Then I go to work. In the evening, I read a book and relax."
+},
+{
+ id:3,level:"A2",title:"A Day in the Park",
+ text:"Yesterday, I visited a beautiful park. The weather was sunny and warm. Children were playing, and people were walking. I sat under a tree and enjoyed the fresh air."
+},
+{
+ id:4,level:"A2",title:"Learning English",
+ text:"Learning a new language takes time and practice. I read stories every day. When I find a new word, I write it in my notebook. Little by little, I become more confident."
+},
+{
+ id:5,level:"B1",title:"A New Opportunity",
+ text:"Sarah wanted to change her life. She decided to learn new skills and look for better opportunities. Although the beginning was difficult, she continued working hard and never gave up."
+},
+{
+ id:6,level:"B1",title:"The Importance of Nature",
+ text:"Nature provides clean air, fresh water, and many resources. We should protect forests and reduce pollution. Small actions can make a big difference for future generations."
+},
+{
+ id:7,level:"B2",title:"Technology and Education",
+ text:"Technology has transformed the way people learn. Students can access information from anywhere in the world. However, successful learning still requires discipline, critical thinking, and consistent effort."
+},
+{
+ id:8,level:"B2",title:"Building a Better Future",
+ text:"Progress often begins with a simple idea. People who are willing to learn, adapt, and cooperate can create meaningful changes. Every challenge offers an opportunity to develop new solutions."
+}
+];
+
+let savedWords = JSON.parse(
+ localStorage.getItem("myEnglishVocabulary") || "[]"
+);
+
+let currentStory = null;
+let activeWord = null;
+
+function renderStories() {
+ const level = document.getElementById("levelFilter").value;
+ const list = stories.filter(s => level==="all" || s.level===level);
+
+ document.getElementById("stories").innerHTML = list.map(s => `
+  <div class="story-card" onclick="openStory(${s.id})">
+   <span class="level">${s.level}</span>
+   <h3>${s.title}</h3>
+   <p>${s.text.split(" ").length} words · English story</p>
+   <button>اقرأ القصة Read story →</button>
+  </div>
+ `).join("");
+
+ document.getElementById("storyCount").textContent=stories.length;
+}
+
+function openStory(id) {
+ currentStory=stories.find(s=>s.id===id);
+ activeWord=null;
+
+ document.getElementById("reader").classList.remove("hidden");
+ document.getElementById("storyTitle").textContent=currentStory.title;
+ document.getElementById("storyLevel").textContent=currentStory.level;
+
+ const words=currentStory.text.match(/\b[\w'-]+\b|[^\w\s]+|\s+/g) || [];
+
+ document.getElementById("storyText").innerHTML=words.map(w=>{
+  if (/^[\w'-]+$/.test(w)) {
+   return `<span class="word" onclick="selectWord(event,this)">${w}</span>`;
+  }
+  return w;
+ }).join("");
+
+ document.getElementById("translation").textContent=
+ "انقر على كلمة لترجمتها / Click a word to translate.";
+
+ document.getElementById("reader").scrollIntoView({behavior:"smooth"});
+}
+
+function closeStory() {
+ stopSpeech();
+ document.getElementById("reader").classList.add("hidden");
+}
+
+async function selectWord(event,element) {
+ event.stopPropagation();
+
+ if(activeWord) activeWord.classList.remove("active");
+ activeWord=element;
+ element.classList.add("active");
+
+ const word=element.textContent.trim();
+ document.getElementById("translation").textContent=
+ "جاري ترجمة: "+word+" ... / Translating...";
+
+ speak(word);
+
+ try {
+  const url="https://api.mymemory.translated.net/get?q="
+   +encodeURIComponent(word)+"&langpair=en|ar";
+
+  const response=await fetch(url);
+  const data=await response.json();
+
+  const meaning=data.responseData?.translatedText;
+
+  if(meaning) {
+   document.getElementById("translation").textContent=
+    word+" = "+meaning;
+  } else {
+   document.getElementById("translation").textContent=
+    "لم أتمكن من الترجمة. حاول مرة أخرى.";
+  }
+ } catch(error) {
+  document.getElementById("translation").textContent=
+   "تعذر الاتصال بخدمة الترجمة. تحقق من الإنترنت.";
+ }
+}
+
+function speak(text) {
+ if(!("speechSynthesis" in window)) {
+  alert("النطق غير مدعوم في هذا المتصفح.");
+  return;
+ }
+
+ speechSynthesis.cancel();
+
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang="en-US";
+ utterance.rate=Number(document.getElementById("speed").value);
+ speechSynthesis.speak(utterance);
+}
+
+function speakStory() {
+ if(!currentStory) return;
+ speak(currentStory.text);
+}
+
+function stopSpeech() {
+ if("speechSynthesis" in window) speechSynthesis.cancel();
+}
+
+function saveWord(word,meaning) {
+ const exists=savedWords.some(w=>w.word.toLowerCase()===word.toLowerCase());
+
+ if(!exists) {
+  savedWords.push({word,meaning});
+  localStorage.setItem("myEnglishVocabulary",JSON.stringify(savedWords));
+  renderVocabulary();
+ }
+}
+
+document.getElementById("translation").addEventListener("click",()=>{
+ if(!activeWord) return;
+
+ const text=document.getElementById("translation").textContent;
+ const parts=text.split(" = ");
+
+ if(parts.length===2) {
+  saveWord(parts[0],parts[1]);
+  document.getElementById("translation").textContent=
+   text+" ✓ تم الحفظ / Saved";
+ }
+});
+
+function renderVocabulary() {
+ document.getElementById("wordCount").textContent=savedWords.length;
+
+ const list=document.getElementById("vocabularyList");
+
+ if(!savedWords.length) {
+  list.innerHTML="<p>لم تحفظ أي كلمات بعد. No saved words yet.</p>";
+  return;
+ }
+
+ list.innerHTML=savedWords.map((w,i)=>`
+  <div class="vocab-item">
+   <span><b>${escapeHTML(w.word)}</b> = ${escapeHTML(w.meaning)}</span>
+   <button onclick="speak('${escapeJS(w.word)}')">🔊</button>
+   <button onclick="removeWord(${i})">×</button>
+  </div>
+ `).join("");
+}
+
+function removeWord(index) {
+ savedWords.splice(index,1);
+ localStorage.setItem("myEnglishVocabulary",JSON.stringify(savedWords));
+ renderVocabulary();
+}
+
+function escapeHTML(value) {
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function escapeJS(value) {
+ return String(value).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+}
+
+function exportWords() {
+ if(!savedWords.length) {
+  alert("لا توجد كلمات محفوظة.");
+  return;
+ }
+
+ const csv="\uFEFFEnglish,Arabic\n"+
+ savedWords.map(w=>
+  '"'+w.word.replace(/"/g,'""')+'","'+
+  w.meaning.replace(/"/g,'""')+'"'
+ ).join("\n");
+
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="my-vocabulary.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+renderStories();
+renderVocabulary();
+</script>
+
+</body>
+</html>
