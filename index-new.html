@@ -501,62 +501,66 @@ async function selectWord(event,element) {
 }
 
 
+
 function speak(text, highlightStory = true) {
-
-  speechSynthesis.cancel();
-
-  document.querySelectorAll(".word.active")
-    .forEach(el => el.classList.remove("active"));
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-US";
-  utterance.rate = Number(document.getElementById("speed").value);
-
-  const voiceSelect = document.getElementById("voiceSelect");
-  const englishVoices = availableVoices.filter(voice =>
-    voice.lang.toLowerCase().startsWith("en")
-  );
-
-  const selectedVoice = englishVoices[Number(voiceSelect.value)];
-
-  if (selectedVoice) {
-    utterance.voice = selectedVoice;
-    utterance.lang = selectedVoice.lang;
+  if (!("speechSynthesis" in window)) {
+    if (highlightStory) {
+      alert("النطق غير مدعوم في هذا المتصفح.");
+    }
+    return;
   }
 
-  const wordElements =
-    document.querySelectorAll("#storyText .word");
+  try {
+    speechSynthesis.cancel();
 
-  utterance.onboundary = function(event) {
-   if (!highlightStory) return;
-if (event.name !== "word") return;
-    if (!Number.isFinite(event.charIndex)) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
 
-    const before = text.slice(0, event.charIndex);
-    const wordsBefore = before.match(/\b[\w'-]+\b/g) || [];
-    const wordIndex = wordsBefore.length;
+    const speed = document.getElementById("speed");
+    utterance.rate = speed ? Number(speed.value) : 0.8;
 
-    const target = wordElements[wordIndex];
+    const voiceSelect = document.getElementById("voiceSelect");
+    const voices = (availableVoices || []).filter(voice =>
+      voice.lang.toLowerCase().startsWith("en")
+    );
 
-    if (!target) return;
+    if (voiceSelect && voices[Number(voiceSelect.value)]) {
+      utterance.voice = voices[Number(voiceSelect.value)];
+      utterance.lang = utterance.voice.lang;
+    }
 
-    document.querySelectorAll("#storyText .word.active")
-      .forEach(el => el.classList.remove("active"));
+    const wordElements =
+      document.querySelectorAll("#storyText .word");
 
-    target.classList.add("active");
+    utterance.onboundary = function(event) {
+      if (!highlightStory) return;
+      if (event.name !== "word") return;
+      if (!Number.isFinite(event.charIndex)) return;
 
-    target.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest"
-    });
-  };
+      const before = text.slice(0, event.charIndex);
+      const wordsBefore = before.match(/\b[\w'-]+\b/g) || [];
+      const target = wordElements[wordsBefore.length];
 
-  utterance.onend = function() {
-    document.querySelectorAll(".word.active")
-      .forEach(el => el.classList.remove("active"));
-  };
+      if (!target) return;
 
-  speechSynthesis.speak(utterance);
+      document.querySelectorAll("#storyText .word.active")
+        .forEach(el => el.classList.remove("active"));
+
+      target.classList.add("active");
+    };
+
+    utterance.onend = function() {
+      if (highlightStory) {
+        document.querySelectorAll("#storyText .word.active")
+          .forEach(el => el.classList.remove("active"));
+      }
+    };
+
+    speechSynthesis.speak(utterance);
+
+  } catch(error) {
+    console.error("Speech error:", error);
+  }
 }
 
 function speakStory() {
