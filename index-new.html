@@ -412,6 +412,7 @@ function closeStory() {
 
 
  
+
 async function selectWord(event,element) {
  event.stopPropagation();
 
@@ -425,7 +426,9 @@ async function selectWord(event,element) {
  if(!word) return;
 
  const box=document.getElementById("translation");
- speak(word);
+
+ speak(word,false);
+
  box.textContent="جاري ترجمة: "+word+" ...";
 
  const dictionary={
@@ -452,36 +455,35 @@ async function selectWord(event,element) {
   enough:"كافٍ",
   thought:"فكرة",
   important:"مهم",
-   difference:"اختلاف / فرق",
+  difference:"اختلاف / فرق",
   beautiful:"جميل"
  };
 
  let meaning=dictionary[word.toLowerCase()] || "";
 
- try {
-  const url="https://api.mymemory.translated.net/get?q="
-   +encodeURIComponent(word)
-   +"&langpair=en|ar";
+ if(!meaning) {
+  try {
+   const url="https://api.mymemory.translated.net/get?q="
+    +encodeURIComponent(word)+"&langpair=en|ar";
 
-  const response=await fetch(url);
-  const data=await response.json();
-  const translated=data.responseData?.translatedText;
+   const response=await fetch(url);
+   const data=await response.json();
+   const translated=data.responseData?.translatedText;
 
-  if(translated &&
-     translated.trim().toLowerCase()!==word.toLowerCase()) {
-   meaning=translated;
+   if(translated &&
+      translated.trim().toLowerCase()!==word.toLowerCase()) {
+    meaning=translated;
+   }
+  } catch(error) {
+   // استخدام القاموس المحلي
   }
- } catch(error) {
-  // استخدام القاموس المحلي عند انقطاع الإنترنت
  }
 
-if(!meaning || meaning.includes("لم أتمكن من الترجمة")) {
-  meaning = dictionary[word.toLowerCase()] || "";
-}
+ if(!meaning) {
+  meaning="لم تتوفر ترجمة لهذه الكلمة.";
+ }
 
-if(!meaning) {
-  meaning = "لم تتوفر ترجمة لهذه الكلمة.";
-}
+ if(activeWord!==element) return;
 
  box.textContent=word+" = "+meaning;
 
@@ -497,37 +499,6 @@ if(!meaning) {
  box.appendChild(document.createElement("br"));
  box.appendChild(saveButton);
 }
-  
-
-
-let availableVoices = [];
-
-function loadVoices() {
-  availableVoices = speechSynthesis.getVoices();
-
-  const select = document.getElementById("voiceSelect");
-  select.innerHTML = "";
-
-  const englishVoices = availableVoices.filter(voice =>
-    voice.lang.toLowerCase().startsWith("en")
-  );
-
-  if (englishVoices.length === 0) {
-    select.innerHTML = '<option value="">لا توجد أصوات إنجليزية</option>';
-    return;
-  }
-
-  englishVoices.forEach((voice, index) => {
-    const option = document.createElement("option");
-    option.value = index;
-    option.textContent = voice.name + " (" + voice.lang + ")";
-    select.appendChild(option);
-  });
-}
-
-speechSynthesis.onvoiceschanged = loadVoices;
-loadVoices();
-
 
 
 function speak(text) {
