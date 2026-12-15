@@ -624,6 +624,7 @@ document.getElementById("translation").addEventListener("click",()=>{
 });
 
 
+
 function renderVocabulary() {
  const dictionary = {
   difference: "اختلاف / فرق",
@@ -636,6 +637,45 @@ function renderVocabulary() {
   enough: "كافٍ",
   thought: "فكرة"
  };
+
+ savedWords.forEach(w => {
+  const meaning = String(w.meaning || "");
+
+  if (
+   !meaning ||
+   meaning.includes("لم أتمكن من الترجمة") ||
+   meaning.includes("لم تتوفر ترجمة")
+  ) {
+   const translated = dictionary[w.word.toLowerCase()];
+   if (translated) w.meaning = translated;
+  }
+ });
+
+ localStorage.setItem(
+  "myEnglishVocabulary",
+  JSON.stringify(savedWords)
+ );
+
+ document.getElementById("wordCount").textContent =
+  savedWords.length;
+
+ const list = document.getElementById("vocabularyList");
+
+ if (!savedWords.length) {
+  list.innerHTML =
+   "<p>لم تحفظ أي كلمات بعد. No saved words yet.</p>";
+  return;
+ }
+
+ list.innerHTML = savedWords.map((w, i) => `
+  <div class="vocab-item">
+   <span><b>${escapeHTML(w.word)}</b> = ${escapeHTML(w.meaning)}</span>
+   <button onclick="speak('${escapeJS(w.word)}')">🔊</button>
+   <button onclick="removeWord(${i})">×</button>
+  </div>
+ `).join("");
+}
+
 
  savedWords.forEach(w => {
   const meaning = String(w.meaning || "");
