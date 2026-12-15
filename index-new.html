@@ -146,9 +146,15 @@ select {
   border-radius:5px;
   padding:2px 1px;
 }
+
 .word:hover,.word.active {
-  background:#ffed9e;
-  outline:1px solid #e8c85b;
+  background:#16834f;
+  color:#ffffff;
+  outline:1px solid #105c39;
+  border-radius:5px;
+  padding:2px 4px;
+}
+
 }
 .translation {
   background:#eaf7ef;
@@ -522,7 +528,7 @@ function renderVocabulary() {
  if(!savedWords.length) {
   list.innerHTML="<p>لم تحفظ أي كلمات بعد. No saved words yet.</p>";
   return;
- }
+ }/
 
  list.innerHTML=savedWords.map((w,i)=>`
   <div class="vocab-item">
