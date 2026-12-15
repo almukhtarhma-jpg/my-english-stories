@@ -487,13 +487,7 @@ saveButton.onclick=function() {
 box.appendChild(document.createElement("br"));
 box.appendChild(saveButton);
 
- } catch(error) {
-  const meaning=dictionary[word.toLowerCase()] || "";
-  box.textContent=word+" = "+(
-   meaning || "تعذر الاتصال بخدمة الترجمة."
-  );
- }
-}
+
 
 function speak(text) {
  if(!("speechSynthesis" in window)) {
