@@ -291,10 +291,55 @@ if ("speechSynthesis" in window) {
 }
  
 
-async function addTranslation(word) {
-  const area = document.getElementById("vocabulary");
-  area.textContent = "جاري ترجمة: " + word + "...";
+function speakWord(word) {
+  if (!("speechSynthesis" in window)) {
+    alert("الصوت غير مدعوم في هذا المتصفح.");
+    return;
+  }
 
+  // إيقاف أي قراءة سابقة حتى تسمعي الكلمة المختارة وحدها.
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(word);
+  const selectedName = document.getElementById("voiceSelect").value;
+  const selectedVoice = voices.find(v => v.name === selectedName);
+
+  if (selectedVoice) {
+    speech.voice = selectedVoice;
+    speech.lang = selectedVoice.lang;
+  } else {
+    speech.lang = "en-US";
+  }
+
+  speech.rate = Number(document.getElementById("speed").value);
+  speechSynthesis.speak(speech);
+}
+
+function showWordTranslation(word, meaning, loading = false) {
+  const box = document.getElementById("liveTranslation");
+  box.replaceChildren();
+
+  const english = document.createElement("strong");
+  english.textContent = word;
+  english.style.direction = "ltr";
+  english.style.display = "block";
+  english.style.marginBottom = "6px";
+
+  const arabic = document.createElement("div");
+  arabic.textContent = loading ? "جاري ترجمة الكلمة..." : meaning;
+  arabic.style.direction = "rtl";
+
+  const listen = document.createElement("button");
+  listen.type = "button";
+  listen.textContent = "🔊 اسمع الكلمة";
+  listen.style.marginTop = "8px";
+  listen.onclick = () => speakWord(word);
+
+  box.append(english, arabic, listen);
+}
+
+async function getArabicTranslation(word) {
+  // الخدمة الأولى: MyMemory
   try {
     const url =
       "https://api.mymemory.translated.net/get?q=" +
@@ -302,14 +347,48 @@ async function addTranslation(word) {
       "&langpair=en|ar";
 
     const response = await fetch(url);
-    if (!response.ok) throw new Error("Translation error");
+    if (!response.ok) throw new Error("MyMemory HTTP " + response.status);
 
     const data = await response.json();
-    const meaning = data.responseData.translatedText;
+    const meaning = data?.responseData?.translatedText;
 
-    if (!meaning || data.responseStatus !== 200) {
-      throw new Error("No translation found");
+    if (data?.responseStatus === 200 && meaning &&
+        !/MYMEMORY WARNING|PLEASE SELECT/i.test(meaning)) {
+      return meaning;
     }
+  } catch (error) {
+    console.warn("MyMemory translation failed:", error);
+  }
+
+  // الخدمة الاحتياطية: Google Translate endpoint
+  try {
+    const url =
+      "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=" +
+      encodeURIComponent(word);
+
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Fallback HTTP " + response.status);
+
+    const data = await response.json();
+    const meaning = Array.isArray(data?.[0])
+      ? data[0].map(part => part?.[0] || "").join("")
+      : "";
+
+    if (meaning.trim()) return meaning.trim();
+  } catch (error) {
+    console.warn("Fallback translation failed:", error);
+  }
+
+  throw new Error("لم تنجح خدمتا الترجمة");
+}
+
+async function addTranslation(word, wordElement) {
+  // انطق الكلمة الإنجليزية فور الضغط عليها.
+  speakWord(word);
+  showWordTranslation(word, "", true);
+
+  try {
+    const meaning = await getArabicTranslation(word);
 
     const existing = savedWords.find(
       w => w.word.toLowerCase() === word.toLowerCase()
@@ -325,19 +404,47 @@ async function addTranslation(word) {
       storyWords.push(word.toLowerCase());
     }
 
-    localStorage.setItem(
-      "myVocabulary",
-      JSON.stringify(savedWords)
-    );
+    localStorage.setItem("myVocabulary", JSON.stringify(savedWords));
 
+    // أظهر ترجمة الكلمة المختارة فقط تحتها.
+    if (wordElement && wordElement.isConnected) {
+      let inline = wordElement.querySelector(".inline-meaning");
+      if (!inline) {
+        inline = document.createElement("span");
+        inline.className = "inline-meaning";
+        wordElement.appendChild(inline);
+      }
+      inline.textContent = meaning;
+    }
+
+    showWordTranslation(word, meaning);
     showVocabulary();
-    showStory();
 
   } catch (error) {
-    alert("تعذرت الترجمة. تأكدي من اتصال الإنترنت وحاولي مرة أخرى.");
-    showVocabulary();
+    console.error("Translation failed:", error);
+    const box = document.getElementById("liveTranslation");
+    box.replaceChildren();
+
+    const selected = document.createElement("strong");
+    selected.textContent = word;
+    selected.style.display = "block";
+    selected.style.direction = "ltr";
+
+    const message = document.createElement("div");
+    message.textContent =
+      "لم نتمكن من جلب الترجمة الآن. تأكدي من اتصال الإنترنت وحاولي مرة أخرى.";
+    message.style.direction = "rtl";
+    message.style.marginTop = "8px";
+
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "إعادة المحاولة";
+    retry.onclick = () => addTranslation(word, wordElement);
+
+    box.append(selected, message, retry);
   }
 }
+
 function showStory() {
   const text = document.getElementById("storyInput").value.trim();
   const area = document.getElementById("story");
@@ -391,7 +498,7 @@ function showStory() {
       span.appendChild(meaning);
     }
 
-    span.onclick = () => addTranslation(clean);
+    span.onclick = () => addTranslation(clean, span);
 
     area.appendChild(span);
   });
@@ -671,4 +778,3 @@ showVocabulary();
 
 </body>
 </html>
-
