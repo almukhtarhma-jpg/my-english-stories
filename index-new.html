@@ -400,6 +400,7 @@ function closeStory() {
  document.getElementById("reader").classList.add("hidden");
 }
 
+
 async function selectWord(event,element) {
  event.stopPropagation();
 
@@ -414,7 +415,7 @@ async function selectWord(event,element) {
 
  speak(word);
 
- box.innerHTML="جاري ترجمة: "+escapeHTML(word)+" ...";
+ box.textContent="جاري ترجمة: "+word+" ...";
 
  const dictionary={
   together:"معاً / سوياً",
@@ -424,20 +425,31 @@ async function selectWord(event,element) {
   enough:"كافٍ",
   thought:"فكرة",
   important:"مهم",
-  beautiful:"جميل"
+  beautiful:"جميل",
+  sister:"أخت"
  };
+
+ // استخراج الجملة التي تحتوي على الكلمة
+ const story=element.closest("p,div");
+ const sentence=story
+  ? story.innerText.trim()
+  : word;
 
  try {
   const url="https://api.mymemory.translated.net/get?q="
-   +encodeURIComponent(word)+"&langpair=en|ar";
+   +encodeURIComponent(sentence)
+   +"&langpair=en|ar";
 
   const response=await fetch(url);
   const data=await response.json();
 
-  let meaning=data.responseData?.translatedText;
+  const translatedSentence=
+   data.responseData?.translatedText || "";
 
-  if(!meaning || meaning.trim().toLowerCase()===word.toLowerCase()) {
-   meaning=dictionary[word.toLowerCase()] || "";
+  let meaning=dictionary[word.toLowerCase()] || "";
+
+  if(translatedSentence) {
+   meaning="راجع معنى الكلمة في سياق الجملة: "+meaning;
   }
 
   if(!meaning) {
@@ -449,6 +461,7 @@ async function selectWord(event,element) {
   const saveButton=document.createElement("button");
   saveButton.textContent="⭐ احفظ الكلمة / Save Word";
   saveButton.type="button";
+
   saveButton.onclick=function() {
    saveWord(word,meaning);
    saveButton.textContent="✓ تم الحفظ / Saved";
@@ -459,12 +472,11 @@ async function selectWord(event,element) {
 
  } catch(error) {
   const meaning=dictionary[word.toLowerCase()] || "";
-  box.textContent=meaning
-   ? word+" = "+meaning
-   : "تعذر الاتصال بخدمة الترجمة. تحقق من الإنترنت.";
+  box.textContent=word+" = "+(
+   meaning || "تعذر الاتصال بخدمة الترجمة."
+  );
  }
 }
-
 
 function speak(text) {
  if(!("speechSynthesis" in window)) {
