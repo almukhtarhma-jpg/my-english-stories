@@ -642,7 +642,49 @@ function removeWord(index) {
  localStorage.setItem("myEnglishVocabulary",JSON.stringify(savedWords));
  renderVocabulary();
 }
+let quizWordIndex = -1;
 
+const quizBox = document.createElement("div");
+quizBox.id = "vocabularyQuiz";
+quizBox.style.cssText =
+  "padding:15px;margin:15px 0;border:2px solid #16834f;border-radius:12px;text-align:center;";
+
+document.getElementById("vocabularyList")
+  .parentNode.insertBefore(
+    quizBox,
+    document.getElementById("vocabularyList")
+  );
+
+function startVocabularyQuiz() {
+  if (!savedWords.length) {
+    alert("احفظ بعض الكلمات أولاً.");
+    return;
+  }
+
+  quizWordIndex = Math.floor(Math.random() * savedWords.length);
+
+  const word = savedWords[quizWordIndex];
+
+  quizBox.innerHTML = `
+    <h3>🧠 اختبر مفرداتي / Vocabulary Quiz</h3>
+    <h2>${escapeHTML(word.word)}</h2>
+    <button onclick="showQuizAnswer()">إظهار الترجمة</button>
+    <div id="quizAnswer"></div>
+    <button onclick="startVocabularyQuiz()">الكلمة التالية ➜</button>
+  `;
+}
+
+function showQuizAnswer() {
+  if (quizWordIndex < 0 || !savedWords[quizWordIndex]) return;
+
+  document.getElementById("quizAnswer").innerHTML =
+    "<h3>" + escapeHTML(savedWords[quizWordIndex].meaning) + "</h3>";
+}
+
+quizBox.innerHTML = `
+  <h3>🧠 اختبر مفرداتي / Vocabulary Quiz</h3>
+  <button onclick="startVocabularyQuiz()">ابدأ الاختبار / Start Quiz</button>
+`;
 function escapeHTML(value) {
  return String(value).replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
