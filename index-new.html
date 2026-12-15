@@ -491,59 +491,99 @@ async function selectWord(event,element) {
 }
   
 
-function speak(text) {
- if(!("speechSynthesis" in window)) {
-  alert("النطق غير مدعوم في هذا المتصفح.");
-  return;
- }
 
- speechSynthesis.cancel();
+let availableVoices = [];
 
- document.querySelectorAll(".word.active")
-  .forEach(el=>el.classList.remove("active"));
+function loadVoices() {
+  availableVoices = speechSynthesis.getVoices();
 
- const utterance = new SpeechSynthesisUtterance(text);
- utterance.lang = "en-US";
- utterance.rate = Number(document.getElementById("speed").value);
+  const select = document.getElementById("voiceSelect");
+  select.innerHTML = "";
 
- // تحديد الكلمة التي ينطقها الصوت
- let words = text.match(/\S+/g) || [];
- let wordIndex = 0;
+  const englishVoices = availableVoices.filter(voice =>
+    voice.lang.toLowerCase().startsWith("en")
+  );
 
- utterance.onboundary = function(event) {
-  if(event.name === "word") {
-   const spokenWord = words[wordIndex];
-   wordIndex++;
-
-   if(!spokenWord) return;
-
-   document.querySelectorAll(".word.active")
-    .forEach(el=>el.classList.remove("active"));
-
-   const elements = document.querySelectorAll(".word");
-
-   const target = Array.from(elements).find(el =>
-    el.textContent.trim().toLowerCase() ===
-    spokenWord.replace(/[.,!?;:]/g,"").toLowerCase()
-   );
-
-   if(target) {
-    target.classList.add("active");
-    target.scrollIntoView({
-     behavior:"smooth",
-     block:"nearest"
-    });
-   }
+  if (englishVoices.length === 0) {
+    select.innerHTML = '<option value="">لا توجد أصوات إنجليزية</option>';
+    return;
   }
- };
 
- utterance.onend = function() {
-  document.querySelectorAll(".word.active")
-   .forEach(el=>el.classList.remove("active"));
- };
-
- speechSynthesis.speak(utterance);
+  englishVoices.forEach((voice, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = voice.name + " (" + voice.lang + ")";
+    select.appendChild(option);
+  });
 }
+
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    alert("النطق غير مدعوم في هذا المتصفح.");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  document.querySelectorAll(".word.active")
+    .forEach(el => el.classList.remove("active"));
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = Number(document.getElementById("speed").value);
+
+  const voiceSelect = document.getElementById("voiceSelect");
+  const englishVoices = availableVoices.filter(voice =>
+    voice.lang.toLowerCase().startsWith("en")
+  );
+
+  const selectedVoice = englishVoices[Number(voiceSelect.value)];
+
+  if (selectedVoice) {
+    utterance.voice = selectedVoice;
+    utterance.lang = selectedVoice.lang;
+  }
+
+  let words = text.match(/\S+/g) || [];
+  let wordIndex = 0;
+
+  utterance.onboundary = function(event) {
+    if (event.name === "word") {
+      const spokenWord = words[wordIndex];
+      wordIndex++;
+
+      if (!spokenWord) return;
+
+      document.querySelectorAll(".word.active")
+        .forEach(el => el.classList.remove("active"));
+
+      const target = Array.from(document.querySelectorAll(".word"))
+        .find(el =>
+          el.textContent.trim().toLowerCase() ===
+          spokenWord.replace(/[.,!?;:]/g, "").toLowerCase()
+        );
+
+      if (target) {
+        target.classList.add("active");
+        target.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest"
+        });
+      }
+    }
+  };
+
+  utterance.onend = function() {
+    document.querySelectorAll(".word.active")
+      .forEach(el => el.classList.remove("active"));
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
 function speakStory() {
  if(!currentStory) return;
  speak(currentStory.text);
