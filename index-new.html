@@ -417,7 +417,24 @@ async function selectWord(event,element) {
 
  box.textContent="جاري ترجمة: "+word+" ...";
 
- const dictionary={
+
+const dictionary={
+  adam:"آدم",
+  my:"لي / خاصتي",
+  name:"اسم",
+  live:"أعيش",
+  with:"مع",
+  family:"عائلة",
+  mother:"أم",
+  father:"أب",
+  sister:"أخت",
+  love:"نحب",
+  each:"كل",
+  other:"الآخر",
+  every:"كل",
+  evening:"مساء",
+  eat:"نأكل / نتناول",
+  dinner:"العشاء",
   together:"معاً / سوياً",
   because:"لأن",
   although:"على الرغم من",
@@ -425,50 +442,50 @@ async function selectWord(event,element) {
   enough:"كافٍ",
   thought:"فكرة",
   important:"مهم",
-  beautiful:"جميل",
-  sister:"أخت"
- };
+  beautiful:"جميل"
+};
 
- // استخراج الجملة التي تحتوي على الكلمة
- const story=element.closest("p,div");
- const sentence=story
-  ? story.innerText.trim()
-  : word;
+const story=element.closest("p,div");
+const sentence=story ? story.innerText.trim() : word;
 
- try {
+let meaning=dictionary[word.toLowerCase()] || "";
+
+try {
   const url="https://api.mymemory.translated.net/get?q="
-   +encodeURIComponent(sentence)
+   +encodeURIComponent(word)
    +"&langpair=en|ar";
 
   const response=await fetch(url);
   const data=await response.json();
 
-  const translatedSentence=
-   data.responseData?.translatedText || "";
+  const translated=data.responseData?.translatedText;
 
-  let meaning=dictionary[word.toLowerCase()] || "";
-
-  if(translatedSentence) {
-   meaning="راجع معنى الكلمة في سياق الجملة: "+meaning;
+  if(translated &&
+     translated.trim().toLowerCase()!==word.toLowerCase()) {
+    meaning=translated;
   }
 
-  if(!meaning) {
-   meaning="لم أتمكن من الترجمة. حاول مرة أخرى.";
-  }
+} catch(error) {
+  // نستخدم القاموس المحلي عند انقطاع الإنترنت
+}
 
-  box.textContent=word+" = "+meaning;
+if(!meaning) {
+  meaning="لم أتمكن من الترجمة. حاول مرة أخرى.";
+}
 
-  const saveButton=document.createElement("button");
-  saveButton.textContent="⭐ احفظ الكلمة / Save Word";
-  saveButton.type="button";
+box.textContent=word+" = "+meaning;
 
-  saveButton.onclick=function() {
-   saveWord(word,meaning);
-   saveButton.textContent="✓ تم الحفظ / Saved";
-  };
+const saveButton=document.createElement("button");
+saveButton.textContent="⭐ احفظ الكلمة / Save Word";
+saveButton.type="button";
 
-  box.appendChild(document.createElement("br"));
-  box.appendChild(saveButton);
+saveButton.onclick=function() {
+  saveWord(word,meaning);
+  saveButton.textContent="✓ تم الحفظ / Saved";
+};
+
+box.appendChild(document.createElement("br"));
+box.appendChild(saveButton);
 
  } catch(error) {
   const meaning=dictionary[word.toLowerCase()] || "";
