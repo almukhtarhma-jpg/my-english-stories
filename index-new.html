@@ -401,6 +401,7 @@ function closeStory() {
 }
 
 
+ 
 async function selectWord(event,element) {
  event.stopPropagation();
 
@@ -411,14 +412,13 @@ async function selectWord(event,element) {
  const word=element.textContent.trim()
   .replace(/^[^A-Za-z'-]+|[^A-Za-z'-]+$/g,"");
 
+ if(!word) return;
+
  const box=document.getElementById("translation");
-
  speak(word);
-
  box.textContent="جاري ترجمة: "+word+" ...";
 
-
-const dictionary={
+ const dictionary={
   adam:"آدم",
   my:"لي / خاصتي",
   name:"اسم",
@@ -443,51 +443,46 @@ const dictionary={
   thought:"فكرة",
   important:"مهم",
   beautiful:"جميل"
-};
+ };
 
-const story=element.closest("p,div");
-const sentence=story ? story.innerText.trim() : word;
+ let meaning=dictionary[word.toLowerCase()] || "";
 
-let meaning=dictionary[word.toLowerCase()] || "";
-
-try {
+ try {
   const url="https://api.mymemory.translated.net/get?q="
    +encodeURIComponent(word)
    +"&langpair=en|ar";
 
   const response=await fetch(url);
   const data=await response.json();
-
   const translated=data.responseData?.translatedText;
 
   if(translated &&
      translated.trim().toLowerCase()!==word.toLowerCase()) {
-    meaning=translated;
+   meaning=translated;
   }
+ } catch(error) {
+  // استخدام القاموس المحلي عند انقطاع الإنترنت
+ }
 
-} catch(error) {
-  // نستخدم القاموس المحلي عند انقطاع الإنترنت
-}
-
-if(!meaning) {
+ if(!meaning) {
   meaning="لم أتمكن من الترجمة. حاول مرة أخرى.";
-}
+ }
 
-box.textContent=word+" = "+meaning;
+ box.textContent=word+" = "+meaning;
 
-const saveButton=document.createElement("button");
-saveButton.textContent="⭐ احفظ الكلمة / Save Word";
-saveButton.type="button";
+ const saveButton=document.createElement("button");
+ saveButton.textContent="⭐ احفظ الكلمة / Save Word";
+ saveButton.type="button";
 
-saveButton.onclick=function() {
+ saveButton.onclick=function() {
   saveWord(word,meaning);
   saveButton.textContent="✓ تم الحفظ / Saved";
-};
+ };
 
-box.appendChild(document.createElement("br"));
-box.appendChild(saveButton);
-
-
+ box.appendChild(document.createElement("br"));
+ box.appendChild(saveButton);
+}
+  
 
 function speak(text) {
  if(!("speechSynthesis" in window)) {
