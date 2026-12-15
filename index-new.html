@@ -741,17 +741,7 @@ quizBox.innerHTML = `
   <button onclick="startVocabularyQuiz()">ابدأ الاختبار / Start Quiz</button>
 `;
 
-function showQuizAnswer() {
-  if (quizWordIndex < 0 || !savedWords[quizWordIndex]) return;
 
-  document.getElementById("quizAnswer").innerHTML =
-    "<h3>" + escapeHTML(savedWords[quizWordIndex].meaning) + "</h3>";
-}
-
-quizBox.innerHTML = `
-  <h3>🧠 اختبر مفرداتي / Vocabulary Quiz</h3>
-  <button onclick="startVocabularyQuiz()">ابدأ الاختبار / Start Quiz</button>
-`;
 function escapeHTML(value) {
  return String(value).replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
