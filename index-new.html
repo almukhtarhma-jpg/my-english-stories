@@ -280,6 +280,10 @@ footer {
 
   <div class="story-text" id="storyText"></div>
 
+  <div id="storyFullTranslation" class="translation" style="margin-top:12px;white-space:pre-wrap;direction:rtl;text-align:right;">
+    اضغط «ترجمة القصة كاملة» لعرض الترجمة العربية هنا.
+  </div>
+
 
   <div class="translation" id="translation">
     اختر كلمة من القصة / Select a word.
@@ -287,6 +291,7 @@ footer {
 
   <div class="controls">
     <button onclick="speakStory()">🔊 استمع للقصة Listen</button>
+    <button class="secondary" onclick="translateCurrentStory()">🌍 ترجمة القصة كاملة</button>
     <button class="secondary" onclick="stopSpeech()">⏹ إيقاف Stop</button>
    
 <label>
@@ -428,6 +433,59 @@ function openStory(id) {
  "انقر على كلمة لترجمتها / Click a word to translate.";
 
  document.getElementById("reader").scrollIntoView({behavior:"smooth"});
+}
+
+
+async function translateCurrentStory() {
+ const output = document.getElementById("storyFullTranslation");
+
+ if (!currentStory || !currentStory.text) {
+  output.textContent = "افتح قصة أولاً.";
+  return;
+ }
+
+ const originalText = currentStory.text.trim();
+ output.textContent = "جاري ترجمة القصة كاملة... يرجى الانتظار.";
+
+ try {
+  const sentences = originalText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [originalText];
+  const chunks = [];
+  let chunk = "";
+
+  sentences.forEach(sentence => {
+   if ((chunk + sentence).length > 450 && chunk) {
+    chunks.push(chunk);
+    chunk = "";
+   }
+   chunk += sentence;
+  });
+  if (chunk) chunks.push(chunk);
+
+  const translatedParts = [];
+
+  for (let i = 0; i < chunks.length; i++) {
+   output.textContent = "جاري ترجمة الجزء " + (i + 1) + " من " + chunks.length + "...";
+
+   const url = "https://api.mymemory.translated.net/get?q="
+    + encodeURIComponent(chunks[i]) + "&langpair=en|ar";
+
+   const response = await fetch(url);
+   if (!response.ok) throw new Error("تعذر الاتصال بخدمة الترجمة.");
+
+   const data = await response.json();
+   const translated = data.responseData?.translatedText || "";
+
+   if (!translated || translated.toUpperCase().includes("MYMEMORY WARNING")) {
+    throw new Error("انتهى الحد المجاني للترجمة اليوم. حاول مرة أخرى بعد 24 ساعة.");
+   }
+
+   translatedParts.push(translated);
+  }
+
+  output.textContent = translatedParts.join("\n\n");
+ } catch (error) {
+  output.textContent = error.message || "حدث خطأ أثناء ترجمة القصة. تحقق من اتصال الإنترنت وحاول لاحقاً.";
+ }
 }
 
 
