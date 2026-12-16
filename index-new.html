@@ -278,24 +278,6 @@ footer {
 
   <div class="story-text" id="storyText"></div>
 
-<!-- ترجمة قصة خارجية -->
-<section class="external-story" style="background:#eaf7ef;padding:15px;margin:20px 0;border-radius:12px;">
-  <h2>📖 ترجمة قصة خارجية</h2>
-  <p>الصق القصة الإنجليزية هنا:</p>
-
-  <textarea
-    id="externalStoryInput"
-    rows="8"
-    placeholder="Paste your English story here..."
-    style="width:100%;padding:12px;border-radius:8px;direction:ltr;"
-  ></textarea>
-
-  <button onclick="translateExternalStory()">
-    🌍 ترجمة القصة / Translate
-  </button>
-
-  <div id="externalStoryResult"></div>
-</section>
 
   <div class="translation" id="translation">
     اختر كلمة من القصة / Select a word.
@@ -324,6 +306,24 @@ footer {
       </select>
     </label>
   </div>
+</section>
+<!-- ترجمة قصة خارجية -->
+<section class="external-story" id="externalStorySection" style="background:#eaf7ef;padding:15px;margin:20px 0;border-radius:12px;">
+  <h2>📖 ترجمة قصة خارجية</h2>
+  <p>الصق القصة الإنجليزية هنا:</p>
+
+  <textarea
+    id="externalStoryInput"
+    rows="8"
+    placeholder="Paste your English story here..."
+    style="width:100%;padding:12px;border-radius:8px;direction:ltr;"
+  ></textarea>
+
+  <button onclick="translateExternalStory()">
+    🌍 ترجمة القصة / Translate
+  </button>
+
+  <div id="externalStoryResult"></div>
 </section>
 
 <section class="vocabulary">
