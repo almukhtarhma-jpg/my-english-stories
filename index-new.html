@@ -436,6 +436,27 @@ function openStory(id) {
 }
 
 
+async function translateStoryChunk(text) {
+ const url = "https://translate.googleapis.com/translate_a/single?client=dict-chrome-ex&sl=en&tl=ar&dt=t&q="
+  + encodeURIComponent(text);
+
+ const response = await fetch(url);
+ if (!response.ok) {
+  throw new Error("تعذر الاتصال بخدمة الترجمة المجانية (HTTP " + response.status + ").");
+ }
+
+ const data = await response.json();
+ const translated = Array.isArray(data?.[0])
+  ? data[0].map(part => part?.[0] || "").join("")
+  : "";
+
+ if (!translated.trim()) {
+  throw new Error("لم تُرجع خدمة الترجمة نصاً. حاول مرة أخرى لاحقاً.");
+ }
+
+ return translated;
+}
+
 async function translateCurrentStory() {
  const output = document.getElementById("storyFullTranslation");
 
@@ -466,19 +487,7 @@ async function translateCurrentStory() {
   for (let i = 0; i < chunks.length; i++) {
    output.textContent = "جاري ترجمة الجزء " + (i + 1) + " من " + chunks.length + "...";
 
-   const url = "https://api.mymemory.translated.net/get?q="
-    + encodeURIComponent(chunks[i]) + "&langpair=en|ar";
-
-   const response = await fetch(url);
-   if (!response.ok) throw new Error("تعذر الاتصال بخدمة الترجمة.");
-
-   const data = await response.json();
-   const translated = data.responseData?.translatedText || "";
-
-   if (!translated || translated.toUpperCase().includes("MYMEMORY WARNING")) {
-    throw new Error("انتهى الحد المجاني للترجمة اليوم. حاول مرة أخرى بعد 24 ساعة.");
-   }
-
+   const translated = await translateStoryChunk(chunks[i]);
    translatedParts.push(translated);
   }
 
@@ -526,20 +535,7 @@ async function translateExternalStory() {
    result.textContent =
     "جاري ترجمة الجزء " + (i + 1) + " من " + chunks.length;
 
-   const url =
-    "https://api.mymemory.translated.net/get?q=" +
-    encodeURIComponent(chunks[i]) +
-    "&langpair=en|ar";
-
-   const response = await fetch(url);
-   const data = await response.json();
-
-   const translated = data.responseData?.translatedText;
-
-   if (!translated) {
-    throw new Error("تعذرت ترجمة أحد أجزاء القصة.");
-   }
-
+   const translated = await translateStoryChunk(chunks[i]);
    translatedParts.push(translated);
   }
 
