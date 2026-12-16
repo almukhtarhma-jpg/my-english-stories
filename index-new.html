@@ -573,7 +573,14 @@ async function selectWord(event, element) {
   beautiful:"جميل"
  };
 
- let meaning = arabicDictionary[word.toLowerCase()] || "";
+ const lowerWord = word.toLowerCase();
+
+let meaning = arabicDictionary[lowerWord] || "";
+
+if (!meaning && lowerWord.endsWith("ves")) {
+  const singular = lowerWord.slice(0, -3) + "f";
+  meaning = arabicDictionary[singular] || "";
+}
 
  if (!meaning) {
   try {
