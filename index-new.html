@@ -457,9 +457,47 @@ async function translateStoryChunk(text) {
  return translated;
 }
 
+async function translateParagraphs(text, statusElement) {
+ const paragraphs = text.split(/\n\s*\n|\r?\n/).map(p => p.trim()).filter(Boolean);
+ const pairs = [];
+
+ for (let p = 0; p < paragraphs.length; p++) {
+  const sentences = paragraphs[p].match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [paragraphs[p]];
+  const chunks = [];
+  let chunk = "";
+
+  for (const sentence of sentences) {
+   if ((chunk + sentence).length > 450 && chunk) {
+    chunks.push(chunk);
+    chunk = "";
+   }
+   chunk += sentence;
+  }
+  if (chunk) chunks.push(chunk);
+
+  const translatedParts = [];
+  for (let c = 0; c < chunks.length; c++) {
+   statusElement.textContent = "ترجمة الفقرة " + (p + 1) + " من " + paragraphs.length +
+    " — الجزء " + (c + 1) + " من " + chunks.length;
+   translatedParts.push(await translateStoryChunk(chunks[c]));
+  }
+
+  pairs.push({ english: paragraphs[p], arabic: translatedParts.join(" ") });
+ }
+ return pairs;
+}
+
+function renderBilingualPairs(pairs) {
+ return pairs.map(pair =>
+  '<div style="padding:12px;margin:10px 0;background:#f7fbf8;border-radius:10px;border-right:4px solid #26945b;">' +
+   '<div dir="ltr" style="text-align:left;color:#40534a;margin-bottom:8px;">' + escapeHTML(pair.english) + '</div>' +
+   '<div dir="rtl" style="text-align:right;font-size:1.05em;line-height:1.9;">' + escapeHTML(pair.arabic) + '</div>' +
+  '</div>'
+ ).join("");
+}
+
 async function translateCurrentStory() {
  const output = document.getElementById("storyFullTranslation");
-
  const reader = document.getElementById("reader");
  const storyElement = document.getElementById("storyText");
  const originalText = (
@@ -470,42 +508,19 @@ async function translateCurrentStory() {
   output.textContent = "افتح قصة من المكتبة أولاً.";
   return;
  }
- output.textContent = "جاري ترجمة القصة كاملة... يرجى الانتظار.";
 
+ output.textContent = "جاري ترجمة القصة فقرةً فقرة...";
  try {
-  const sentences = originalText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [originalText];
-  const chunks = [];
-  let chunk = "";
-
-  sentences.forEach(sentence => {
-   if ((chunk + sentence).length > 450 && chunk) {
-    chunks.push(chunk);
-    chunk = "";
-   }
-   chunk += sentence;
-  });
-  if (chunk) chunks.push(chunk);
-
-  const translatedParts = [];
-
-  for (let i = 0; i < chunks.length; i++) {
-   output.textContent = "جاري ترجمة الجزء " + (i + 1) + " من " + chunks.length + "...";
-
-   const translated = await translateStoryChunk(chunks[i]);
-   translatedParts.push(translated);
-  }
-
-  output.textContent = translatedParts.join("\n\n");
+  const pairs = await translateParagraphs(originalText, output);
+  output.innerHTML = renderBilingualPairs(pairs);
  } catch (error) {
-  output.textContent = error.message || "حدث خطأ أثناء ترجمة القصة. تحقق من اتصال الإنترنت وحاول لاحقاً.";
+  output.textContent = error.message || "حدث خطأ أثناء ترجمة القصة. حاول لاحقاً.";
  }
 }
-
 
 async function translateExternalStory() {
  const input = document.getElementById("externalStoryInput");
  const result = document.getElementById("externalStoryResult");
-
  const originalText = input.value.trim();
 
  if (!originalText) {
@@ -513,41 +528,12 @@ async function translateExternalStory() {
   return;
  }
 
- result.textContent = "جاري ترجمة القصة... يرجى الانتظار.";
-
+ result.textContent = "جاري ترجمة القصة فقرةً فقرة...";
  try {
-  // تقسيم القصة إلى جمل
-  const sentences = originalText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [originalText];
-  const chunks = [];
-  let chunk = "";
-
-  sentences.forEach(sentence => {
-   if ((chunk + sentence).length > 450 && chunk) {
-    chunks.push(chunk);
-    chunk = "";
-   }
-   chunk += sentence;
-  });
-
-  if (chunk) chunks.push(chunk);
-
-  const translatedParts = [];
-
-  for (let i = 0; i < chunks.length; i++) {
-   result.textContent =
-    "جاري ترجمة الجزء " + (i + 1) + " من " + chunks.length;
-
-   const translated = await translateStoryChunk(chunks[i]);
-   translatedParts.push(translated);
-  }
-
-  // عرض ترجمة القصة الخارجية في قسمها المستقل فقط.
-  // لا نغيّر قارئ قصص المكتبة أو ترجمتها.
-  result.textContent = translatedParts.join(" ");
-
+  const pairs = await translateParagraphs(originalText, result);
+  result.innerHTML = renderBilingualPairs(pairs);
  } catch (error) {
-  result.textContent =
-   "حدث خطأ أثناء الترجمة. تحقق من اتصال الإنترنت وحاول مرة أخرى.";
+  result.textContent = error.message || "حدث خطأ أثناء الترجمة. تحقق من اتصال الإنترنت وحاول مرة أخرى.";
  }
 }
 function stopSpeech() {
