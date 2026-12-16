@@ -274,49 +274,14 @@ footer {
   <span class="level" id="storyLevel"></span>
 
   <p style="color:#718078">
-    انقر على أي كلمة لترجمتها وسماع نطقها.
-    Click any word to translate and listen.
+    تم نقل عرض القصة وترجمتها إلى قسم القصص الخارجية أدناه.
+    يمكنك الاستماع والتحكم بالسرعة والصوت من هناك.
   </p>
-
-  <div class="story-text" id="storyText"></div>
-
-  <div class="translation" id="translation" style="margin:12px 0;padding:12px;background:#eaf7ef;border-right:4px solid #26945b;border-radius:8px;direction:rtl;text-align:right;min-height:44px;">
-    اختر كلمة من القصة / Select a word.
-  </div>
-
-  <div id="storyFullTranslation" class="translation" style="margin-top:12px;white-space:pre-wrap;direction:rtl;text-align:right;">
-    اضغط «ترجمة القصة كاملة» لعرض الترجمة العربية هنا.
-  </div>
-
-  <div class="controls">
-    <button onclick="speakStory()">🔊 استمع للقصة Listen</button>
-    <button class="secondary" onclick="translateCurrentStory()">🌍 ترجمة القصة كاملة</button>
-    <button class="secondary" onclick="stopSpeech()">⏹ إيقاف Stop</button>
-   
-<label>
-  السرعة Speed:
-  <select id="speed">
-    <option value="0.6">0.6x - بطيئة جداً</option>
-    <option value="0.8" selected>0.8x - بطيئة</option>
-    <option value="1">1x - طبيعية</option>
-    <option value="1.2">1.2x - سريعة</option>
-    <option value="1.4">1.4x - سريعة جداً</option>
-  </select>
-</label>
-
-
-    <label>
-      الصوت Voice:
-      <select id="voiceSelect">
-        <option value="">جاري تحميل الأصوات...</option>
-      </select>
-    </label>
-  </div>
 </section>
 <!-- ترجمة قصة خارجية -->
 <section class="external-story" id="externalStorySection" style="background:#eaf7ef;padding:15px;margin:20px 0;border-radius:12px;">
-  <h2>📖 ترجمة قصة خارجية</h2>
-  <p>الصق القصة الإنجليزية هنا:</p>
+  <h2>📖 القصص الخارجية وقصص المكتبة</h2>
+  <p>الصق قصة خارجية أو اختر قصة من المكتبة؛ ستظهر القصة وترجمتها هنا.</p>
 
   <textarea
     id="externalStoryInput"
@@ -326,15 +291,27 @@ footer {
   ></textarea>
 
   <div class="controls">
-    <button onclick="translateExternalStory()">
-      🌍 ترجمة القصة / Translate
-    </button>
-    <button class="secondary" onclick="saveExternalStory()">
-      💾 حفظ القصة / Save
-    </button>
-    <button class="secondary" onclick="clearExternalStory()">
-      🗑️ مسح القصة / Clear
-    </button>
+    <button onclick="speakStory()">🔊 استمع للقصة كاملة / Listen</button>
+    <button class="secondary" onclick="stopSpeech()">⏹ إيقاف / Stop</button>
+    <button onclick="translateExternalStory()">🌍 ترجمة القصة / Translate</button>
+    <button class="secondary" onclick="saveExternalStory()">💾 حفظ القصة / Save</button>
+    <button class="secondary" onclick="clearExternalStory()">🗑️ مسح القصة / Clear</button>
+    <label>
+      السرعة Speed:
+      <select id="speed">
+        <option value="0.6">0.6x - بطيئة جداً</option>
+        <option value="0.8" selected>0.8x - بطيئة</option>
+        <option value="1">1x - طبيعية</option>
+        <option value="1.2">1.2x - سريعة</option>
+        <option value="1.4">1.4x - سريعة جداً</option>
+      </select>
+    </label>
+    <label>
+      الصوت Voice:
+      <select id="voiceSelect">
+        <option value="">جاري تحميل الأصوات...</option>
+      </select>
+    </label>
   </div>
 
   <div id="externalStoryStatus" style="margin-top:8px;color:#16794b;font-weight:bold;" aria-live="polite"></div>
@@ -431,19 +408,7 @@ function openStory(id) {
  document.getElementById("storyTitle").textContent=currentStory.title;
  document.getElementById("storyLevel").textContent=currentStory.level;
 
- const words=currentStory.text.match(/\b[\w'-]+\b|[^\w\s]+|\s+/g) || [];
-
- document.getElementById("storyText").innerHTML=words.map(w=>{
-  if (/^[\w'-]+$/.test(w)) {
-   return `<span class="word" onclick="selectWord(event,this)">${w}</span>`;
-  }
-  return w;
- }).join("");
-
- document.getElementById("translation").textContent=
- "انقر على كلمة لترجمتها / Click a word to translate.";
-
- // اعرض قصة المكتبة تلقائياً في قسم القصة الخارجية وترجمها بالطريقة نفسها
+ // اعرض قصة المكتبة تلقائياً في قسم القصص الموحد وترجمها بالطريقة نفسها
  const externalInput = document.getElementById("externalStoryInput");
  const externalResult = document.getElementById("externalStoryResult");
  const externalWordBox = document.getElementById("externalWordTranslation");
@@ -631,7 +596,7 @@ function stopSpeech() {
     window.speechSynthesis.cancel();
   }
 
-  document.querySelectorAll("#storyText .word.active")
+  document.querySelectorAll("#storyText .word.active, #externalStoryResult .word.active")
     .forEach(el => el.classList.remove("active"));
 }  
 function closeStory() {
@@ -818,7 +783,7 @@ function speak(text, highlightStory = true) {
       const words = text.slice(0, event.charIndex)
         .match(/\b[\w'-]+\b/g) || [];
 
-      const elements = document.querySelectorAll("#storyText .word");
+      const elements = document.querySelectorAll("#externalStoryResult .word, #storyText .word");
       const target = elements[words.length];
 
       if (!target) return;
@@ -893,8 +858,8 @@ message.style.cssText = `
  text-align:center;
 `;
 
-const box = document.getElementById("translation");
-box.appendChild(message);
+const box = document.getElementById("externalWordTranslation") || document.getElementById("translation");
+if (box) box.appendChild(message);
 
 }
 
