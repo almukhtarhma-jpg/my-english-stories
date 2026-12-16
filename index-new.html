@@ -529,6 +529,32 @@ function closeStory() {
  
 
 
+function getLocalMeaning(word) {
+  const key = word.toLowerCase().trim();
+
+  if (arabicDictionary[key]) {
+    return arabicDictionary[key];
+  }
+
+  if (typeof nlp !== "function") return "";
+
+  const candidates = [];
+
+  const verb = nlp(key).verbs().toInfinitive().text().trim().toLowerCase();
+  const noun = nlp(key).nouns().toSingular().text().trim().toLowerCase();
+
+  if (verb && verb !== key) candidates.push(verb);
+  if (noun && noun !== key) candidates.push(noun);
+
+  for (const candidate of candidates) {
+    if (arabicDictionary[candidate]) {
+      return arabicDictionary[candidate];
+    }
+  }
+
+  return "";
+}
+
 async function selectWord(event, element) {
  event.stopPropagation();
 
