@@ -274,6 +274,25 @@ footer {
 
   <div class="story-text" id="storyText"></div>
 
+<!-- ترجمة قصة خارجية -->
+<section class="external-story" style="background:#eaf7ef;padding:15px;margin:20px 0;border-radius:12px;">
+  <h2>📖 ترجمة قصة خارجية</h2>
+  <p>الصق القصة الإنجليزية هنا:</p>
+
+  <textarea
+    id="externalStoryInput"
+    rows="8"
+    placeholder="Paste your English story here..."
+    style="width:100%;padding:12px;border-radius:8px;direction:ltr;"
+  ></textarea>
+
+  <button onclick="translateExternalStory()">
+    🌍 ترجمة القصة / Translate
+  </button>
+
+  <div id="externalStoryResult"></div>
+</section>
+
   <div class="translation" id="translation">
     اختر كلمة من القصة / Select a word.
   </div>
@@ -405,7 +424,89 @@ function openStory(id) {
  document.getElementById("reader").scrollIntoView({behavior:"smooth"});
 }
 
-function closeStory() {
+fu
+async function translateExternalStory() {
+ const input = document.getElementById("externalStoryInput");
+ const result = document.getElementById("externalStoryResult");
+ const storyText = document.getElementById("storyText");
+ const reader = document.getElementById("reader");
+
+ const originalText = input.value.trim();
+
+ if (!originalText) {
+  alert("الصق قصة إنجليزية أولاً.");
+  return;
+ }
+
+ result.textContent = "جاري ترجمة القصة... يرجى الانتظار.";
+
+ try {
+  // تقسيم القصة إلى جمل
+  const sentences = originalText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [originalText];
+  const chunks = [];
+  let chunk = "";
+
+  sentences.forEach(sentence => {
+   if ((chunk + sentence).length > 450 && chunk) {
+    chunks.push(chunk);
+    chunk = "";
+   }
+   chunk += sentence;
+  });
+
+  if (chunk) chunks.push(chunk);
+
+  const translatedParts = [];
+
+  for (let i = 0; i < chunks.length; i++) {
+   result.textContent =
+    "جاري ترجمة الجزء " + (i + 1) + " من " + chunks.length;
+
+   const url =
+    "https://api.mymemory.translated.net/get?q=" +
+    encodeURIComponent(chunks[i]) +
+    "&langpair=en|ar";
+
+   const response = await fetch(url);
+   const data = await response.json();
+
+   const translated = data.responseData?.translatedText;
+
+   if (!translated) {
+    throw new Error("تعذرت ترجمة أحد أجزاء القصة.");
+   }
+
+   translatedParts.push(translated);
+  }
+
+  // عرض النص الإنجليزي في قارئ القصص
+  storyText.innerHTML = originalText
+   .split(/(\b[A-Za-z'-]+\b)/g)
+   .map(part => {
+    if (/^[A-Za-z'-]+$/.test(part)) {
+     return `<span class="word" onclick="selectWord(event,this)">${escapeHTML(part)}</span>`;
+    }
+    return escapeHTML(part);
+   })
+   .join("");
+
+  // عرض الترجمة العربية
+  result.textContent = translatedParts.join(" ");
+
+  document.getElementById("storyTitle").textContent =
+   "External Story - قصة خارجية";
+
+  document.getElementById("storyLevel").textContent =
+   "قصة خارجية";
+
+  reader.classList.remove("hidden");
+
+ } catch (error) {
+  result.textContent =
+   "حدث خطأ أثناء الترجمة. تحقق من اتصال الإنترنت وحاول مرة أخرى.";
+ }
+}
+nction closeStory() {
  stopSpeech();
  document.getElementById("reader").classList.add("hidden");
 }
@@ -553,38 +654,20 @@ function speak(text, highlightStory = true) {
 }
 
 
+
 function speakStory() {
- if(!currentStory) return;
+ const externalInput = document.getElementById("externalStoryInput");
+ const externalText = externalInput?.value.trim();
+
+ if (externalText) {
+  speak(externalText);
+  return;
+ }
+
+ if (!currentStory) return;
+
  speak(currentStory.text);
 }
-
-function stopSpeech() {
- if("speechSynthesis" in window) speechSynthesis.cancel();
-}
-
-function saveWord(word,meaning) {
- const exists=savedWords.some(w=>w.word.toLowerCase()===word.toLowerCase());
-
- if(!exists) {
-  savedWords.push({word,meaning});
-  localStorage.setItem("myEnglishVocabulary",JSON.stringify(savedWords));
-  renderVocabulary();
- }
-}
-
-document.getElementById("translation").addEventListener("click",()=>{
- if(!activeWord) return;
-
- const text=document.getElementById("translation").textContent;
- const parts=text.split(" = ");
-
- if(parts.length===2) {
-  saveWord(parts[0],parts[1]);
-  document.getElementById("translation").textContent=
-   text+" ✓ تم الحفظ / Saved";
- }
-});
-
 
 
 
