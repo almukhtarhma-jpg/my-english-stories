@@ -682,7 +682,39 @@ function speakStory() {
 }
 
 
+function saveWord(word, meaning) {
+ word = String(word).trim();
+ meaning = String(meaning).trim();
 
+ if (!word || !meaning ||
+     meaning.includes("لم تتوفر ترجمة") ||
+     meaning.includes("لم أتمكن من الترجمة")) {
+  alert("لا يمكن حفظ الكلمة دون ترجمة صحيحة.");
+  return;
+ }
+
+ const existingIndex = savedWords.findIndex(
+  w => w.word.toLowerCase() === word.toLowerCase()
+ );
+
+ if (existingIndex !== -1) {
+  savedWords[existingIndex].meaning = meaning;
+ } else {
+  savedWords.push({
+   word: word,
+   meaning: meaning
+  });
+ }
+
+ localStorage.setItem(
+  "myEnglishVocabulary",
+  JSON.stringify(savedWords)
+ );
+
+ renderVocabulary();
+
+ alert("تم حفظ الكلمة بنجاح ⭐");
+}
 function renderVocabulary() {
  const dictionary = {
   difference: "اختلاف / فرق",
