@@ -325,6 +325,7 @@ footer {
   <div class="section-title">
     <h2>📖 كلماتي My Vocabulary</h2>
     <button class="secondary" onclick="exportWords()">تصدير CSV</button>
+    <button class="secondary" onclick="clearSavedWords()" style="background:#fee2e2;color:#991b1b;">مسح جميع الكلمات</button>
   </div>
   <p style="color:#718078">
     الكلمات التي تحفظها ستبقى في جهازك.
@@ -917,6 +918,17 @@ function renderVocabulary() {
 function removeWord(index) {
  savedWords.splice(index,1);
  localStorage.setItem("myEnglishVocabulary",JSON.stringify(savedWords));
+ renderVocabulary();
+}
+
+function clearSavedWords() {
+ if (!savedWords.length) {
+  alert("لا توجد كلمات محفوظة لمسحها.");
+  return;
+ }
+ if (!confirm("هل تريد مسح جميع الكلمات المحفوظة؟ لا يمكن التراجع عن هذا الإجراء.")) return;
+ savedWords = [];
+ localStorage.removeItem("myEnglishVocabulary");
  renderVocabulary();
 }
 
