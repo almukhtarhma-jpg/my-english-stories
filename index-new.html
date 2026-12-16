@@ -325,10 +325,19 @@ footer {
     style="width:100%;padding:12px;border-radius:8px;direction:ltr;"
   ></textarea>
 
-  <button onclick="translateExternalStory()">
-    🌍 ترجمة القصة / Translate
-  </button>
+  <div class="controls">
+    <button onclick="translateExternalStory()">
+      🌍 ترجمة القصة / Translate
+    </button>
+    <button class="secondary" onclick="saveExternalStory()">
+      💾 حفظ القصة / Save
+    </button>
+    <button class="secondary" onclick="clearExternalStory()">
+      🗑️ مسح القصة / Clear
+    </button>
+  </div>
 
+  <div id="externalStoryStatus" style="margin-top:8px;color:#16794b;font-weight:bold;" aria-live="polite"></div>
   <div id="externalStoryResult"></div>
   <div id="externalWordTranslation" class="translation" style="margin-top:12px;padding:12px;background:#eaf7ef;border-right:4px solid #26945b;border-radius:8px;direction:rtl;text-align:right;min-height:44px;">
     اختر كلمة من القصة الخارجية / Select a word.
@@ -525,6 +534,59 @@ async function translateCurrentStory() {
   output.innerHTML = renderBilingualPairs(pairs);
  } catch (error) {
   output.textContent = error.message || "حدث خطأ أثناء ترجمة القصة. حاول لاحقاً.";
+ }
+}
+
+function saveExternalStory() {
+ const input = document.getElementById("externalStoryInput");
+ const result = document.getElementById("externalStoryResult");
+ const text = input.value.trim();
+
+ if (!text) {
+  alert("الصق قصة إنجليزية أولاً.");
+  return;
+ }
+
+ const savedStory = {
+  text: text,
+  translatedHTML: result.innerHTML || ""
+ };
+
+ try {
+  localStorage.setItem("myExternalStory", JSON.stringify(savedStory));
+  document.getElementById("externalStoryStatus").textContent =
+   "✓ تم حفظ القصة على هذا الجهاز. ستبقى عند العودة إلى التطبيق.";
+ } catch (error) {
+  document.getElementById("externalStoryStatus").textContent =
+   "تعذر الحفظ. قد تكون مساحة التخزين ممتلئة.";
+ }
+}
+
+function clearExternalStory() {
+ const input = document.getElementById("externalStoryInput");
+ const result = document.getElementById("externalStoryResult");
+ const wordBox = document.getElementById("externalWordTranslation");
+
+ input.value = "";
+ result.innerHTML = "";
+ wordBox.textContent = "اختر كلمة من القصة الخارجية / Select a word.";
+ localStorage.removeItem("myExternalStory");
+ document.getElementById("externalStoryStatus").textContent =
+  "تم مسح القصة والترجمة المحفوظة.";
+}
+
+function loadExternalStory() {
+ try {
+  const saved = JSON.parse(localStorage.getItem("myExternalStory") || "null");
+  if (!saved) return;
+
+  document.getElementById("externalStoryInput").value = saved.text || "";
+  document.getElementById("externalStoryResult").innerHTML =
+   saved.translatedHTML || "";
+  document.getElementById("externalStoryStatus").textContent =
+   "✓ تم استرجاع القصة المحفوظة من هذا الجهاز.";
+ } catch (error) {
+  localStorage.removeItem("myExternalStory");
  }
 }
 
@@ -975,6 +1037,7 @@ function exportWords() {
 
 renderStories();
 renderVocabulary();
+loadExternalStory();
 </script>
 
 </body>
