@@ -527,25 +527,25 @@ function closeStory() {
 
  
 
-async function selectWord(event,element) {
+
+async function selectWord(event, element) {
  event.stopPropagation();
 
- if(activeWord) activeWord.classList.remove("active");
- activeWord=element;
+ if (activeWord) activeWord.classList.remove("active");
+ activeWord = element;
  element.classList.add("active");
 
- const word=element.textContent.trim()
-  .replace(/^[^A-Za-z'-]+|[^A-Za-z'-]+$/g,"");
+ const word = element.textContent.trim()
+  .replace(/^[^A-Za-z'-]+|[^A-Za-z'-]+$/g, "");
 
- if(!word) return;
+ if (!word) return;
 
- const box=document.getElementById("translation");
+ const box = document.getElementById("translation");
 
-speak(word, false);
+ speak(word, false);
+ box.textContent = "جاري ترجمة: " + word + " ...";
 
- box.textContent="جاري ترجمة: "+word+" ...";
-
- const dictionary={
+ const dictionary = {
   adam:"آدم",
   my:"لي / خاصتي",
   name:"اسم",
@@ -575,54 +575,64 @@ speak(word, false);
 
  let meaning = arabicDictionary[word.toLowerCase()] || "";
 
- if(!meaning) {
+ if (!meaning) {
   try {
-   const url="https://api.mymemory.translated.net/get?q="
-    +encodeURIComponent(word)+"&langpair=en|ar";
+   const url = "https://api.mymemory.translated.net/get?q="
+    + encodeURIComponent(word) + "&langpair=en|ar";
 
-   const response=await fetch(url);
-   const data=await response.json();
+   const response = await fetch(url);
+   const data = await response.json();
    const translated = data.responseData?.translatedText || "";
 
-if (translated.toUpperCase().includes("MYMEMORY WARNING")) {
-  meaning = "عذراً، انتهى الحد المجاني للترجمة اليوم. حاول مرة أخرى بعد 24 ساعة.";
-}
-else if (
-  translated &&
-  translated.trim().toLowerCase() !== word.toLowerCase()
-) {
-  meaning = translated;
-}
-
-   if(translated &&
-      translated.trim().toLowerCase()!==word.toLowerCase()) {
-    meaning=translated;
+   if (translated.toUpperCase().includes("MYMEMORY WARNING")) {
+    meaning = "انتهى الحد المجاني للترجمة اليوم.";
+   } else if (
+    translated &&
+    translated.trim().toLowerCase() !== word.toLowerCase()
+   ) {
+    meaning = translated;
    }
-  } catch(error) {
+  } catch (error) {
    // استخدام القاموس المحلي
   }
  }
 
-if (!meaning) {
-  meaning = "لم تتوفر ترجمة لهذه الكلمة حالياً. حاول مرة أخرى لاحقاً.";
-}
+ if (!meaning) {
+  meaning = "لم تتوفر ترجمة لهذه الكلمة حالياً.";
+ }
 
- if(activeWord!==element) return;
+ // استخراج المعاني العربية فقط
+ const arabicParts = meaning.match(
+  /[\u0600-\u06FF][\u0600-\u06FF\s،,؛:()\-]*/g
+ ) || [];
 
- box.textContent=word+" = "+meaning;
+ const cleanParts = [...new Set(
+  arabicParts
+   .map(part => part.replace(/^[،,؛:()\-\s]+|[،,؛:()\-\s]+$/g, "").trim())
+   .filter(part => part.length > 0)
+ )];
 
- const saveButton=document.createElement("button");
- saveButton.textContent="⭐ احفظ الكلمة / Save Word";
- saveButton.type="button";
+ if (cleanParts.length > 0) {
+  meaning = cleanParts.join("، ");
+ }
 
- saveButton.onclick=function() {
-  saveWord(word,meaning);
-  saveButton.textContent="✓ تم الحفظ / Saved";
+ if (activeWord !== element) return;
+
+ box.textContent = word + " = " + meaning;
+
+ const saveButton = document.createElement("button");
+ saveButton.textContent = "⭐ احفظ الكلمة / Save Word";
+ saveButton.type = "button";
+
+ saveButton.onclick = function() {
+  saveWord(word, meaning);
+  saveButton.textContent = "✓ تم الحفظ / Saved";
  };
 
  box.appendChild(document.createElement("br"));
  box.appendChild(saveButton);
 }
+
 
 
 
