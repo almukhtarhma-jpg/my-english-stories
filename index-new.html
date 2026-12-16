@@ -602,7 +602,7 @@ async function selectWord(event, element) {
 
  const lowerWord = word.toLowerCase();
 
-let meaning = arabicDictionary[lowerWord] || "";
+let meaning = getLocalMeaning(word);
 
 if (!meaning && lowerWord.endsWith("ves")) {
   const singular = lowerWord.slice(0, -3) + "f";
