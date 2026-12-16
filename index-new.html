@@ -534,32 +534,32 @@ function getLocalMeaning(word) {
   const key = word.toLowerCase().trim();
 
   if (typeof arabicDictionary !== "object") return "";
-  if (typeof nlp !== "function") return "";
 
   const candidates = [key];
 
-  const verb = nlp(key).verbs().toInfinitive().text().trim().toLowerCase();
-  const noun = nlp(key).nouns().toSingular().text().trim().toLowerCase();
+  if (typeof nlp === "function") {
+    const verb = nlp(key).verbs().toInfinitive().text().trim().toLowerCase();
+    const noun = nlp(key).nouns().toSingular().text().trim().toLowerCase();
 
-  if (verb && verb !== key) candidates.push(verb);
-  if (noun && noun !== key) candidates.push(noun);
+    if (verb && verb !== key) candidates.push(verb);
+    if (noun && noun !== key) candidates.push(noun);
+  }
 
   for (const candidate of candidates) {
     const entry = arabicDictionary[candidate];
     if (!entry) continue;
 
-    const arabicParts = entry.match(
-      /[\u0600-\u06FF][\u0600-\u06FF\s،,؛:()\-]*/g
-    ) || [];
+    const meanings = entry
+      .split(/[،,؛;\/]+/)
+      .map(part => {
+        const arabic = part.match(/[\u0600-\u06FF][\u0600-\u06FF\u064B-\u065F\u0670\s]*/g) || [];
+        return arabic.join(" ").replace(/\s+/g, " ").trim();
+      })
+      .filter(Boolean);
 
-    const cleanParts = [...new Set(
-      arabicParts
-        .map(part => part.replace(/^[،,؛:()\- ]+|[،,؛:()\- ]+$/g, "").trim())
-        .filter(part => part.length > 0)
-    )];
-
-    if (cleanParts.length > 0) {
-      return cleanParts.join("، ");
+    const uniqueMeanings = [...new Set(meanings)];
+    if (uniqueMeanings.length) {
+      return uniqueMeanings.slice(0, 2).join("، ");
     }
   }
 
