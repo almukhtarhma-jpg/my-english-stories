@@ -615,7 +615,35 @@ speak(word);
 
 
 
+function loadVoices() {
+  const voiceSelect = document.getElementById("voiceSelect");
 
+  if (!voiceSelect) return;
+
+  const voices = window.speechSynthesis.getVoices();
+
+  const englishVoices = voices.filter(voice =>
+    voice.lang.toLowerCase().startsWith("en")
+  );
+
+  if (englishVoices.length === 0) {
+    voiceSelect.innerHTML =
+      '<option value="">لا توجد أصوات إنجليزية متاحة</option>';
+    return;
+  }
+
+  voiceSelect.innerHTML = "";
+
+  englishVoices.forEach((voice, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = voice.name + " (" + voice.lang + ")";
+    voiceSelect.appendChild(option);
+  });
+}
+
+window.speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
 function speak(text, highlightStory = true) {
   if (!("speechSynthesis" in window)) {
     alert("النطق غير مدعوم في هذا المتصفح.");
