@@ -490,7 +490,7 @@ async function translateParagraphs(text, statusElement) {
 function renderBilingualPairs(pairs) {
  return pairs.map(pair => {
   const clickableEnglish = pair.english
-   .split(/(\\b[A-Za-z'-]+\\b)/g)
+   .split(/(\b[A-Za-z'-]+\b)/g)
    .map(part => /^[A-Za-z'-]+$/.test(part)
     ? '<span class="word" style="cursor:pointer;" onclick="selectWord(event,this)">' + escapeHTML(part) + '</span>'
     : escapeHTML(part))
