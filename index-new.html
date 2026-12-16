@@ -510,6 +510,14 @@ async function translateExternalStory() {
    "حدث خطأ أثناء الترجمة. تحقق من اتصال الإنترنت وحاول مرة أخرى.";
  }
 }
+function stopSpeech() {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  document.querySelectorAll("#storyText .word.active")
+    .forEach(el => el.classList.remove("active"));
+}  
 function closeStory() {
  stopSpeech();
  document.getElementById("reader").classList.add("hidden");
