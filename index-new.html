@@ -505,8 +505,6 @@ async function translateCurrentStory() {
 async function translateExternalStory() {
  const input = document.getElementById("externalStoryInput");
  const result = document.getElementById("externalStoryResult");
- const storyText = document.getElementById("storyText");
- const reader = document.getElementById("reader");
 
  const originalText = input.value.trim();
 
@@ -543,27 +541,9 @@ async function translateExternalStory() {
    translatedParts.push(translated);
   }
 
-  // عرض النص الإنجليزي في قارئ القصص
-  storyText.innerHTML = originalText
-   .split(/(\b[A-Za-z'-]+\b)/g)
-   .map(part => {
-    if (/^[A-Za-z'-]+$/.test(part)) {
-     return `<span class="word" onclick="selectWord(event,this)">${escapeHTML(part)}</span>`;
-    }
-    return escapeHTML(part);
-   })
-   .join("");
-
-  // عرض الترجمة العربية
+  // عرض ترجمة القصة الخارجية في قسمها المستقل فقط.
+  // لا نغيّر قارئ قصص المكتبة أو ترجمتها.
   result.textContent = translatedParts.join(" ");
-
-  document.getElementById("storyTitle").textContent =
-   "External Story - قصة خارجية";
-
-  document.getElementById("storyLevel").textContent =
-   "قصة خارجية";
-
-  reader.classList.remove("hidden");
 
  } catch (error) {
   result.textContent =
