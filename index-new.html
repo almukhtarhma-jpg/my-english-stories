@@ -443,6 +443,24 @@ function openStory(id) {
  document.getElementById("translation").textContent=
  "انقر على كلمة لترجمتها / Click a word to translate.";
 
+ // اعرض قصة المكتبة تلقائياً في قسم القصة الخارجية وترجمها بالطريقة نفسها
+ const externalInput = document.getElementById("externalStoryInput");
+ const externalResult = document.getElementById("externalStoryResult");
+ const externalWordBox = document.getElementById("externalWordTranslation");
+ const externalStatus = document.getElementById("externalStoryStatus");
+
+ if (externalInput && externalResult) {
+  externalInput.value = currentStory.text;
+  externalResult.innerHTML = "";
+  if (externalWordBox) {
+   externalWordBox.textContent = "اختر كلمة من القصة / Select a word.";
+  }
+  if (externalStatus) {
+   externalStatus.textContent = "تم تحميل قصة المكتبة. جاري ترجمتها...";
+  }
+  translateExternalStory();
+ }
+
  document.getElementById("reader").scrollIntoView({behavior:"smooth"});
 }
 
