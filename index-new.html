@@ -529,16 +529,14 @@ function closeStory() {
  
 
 
+
 function getLocalMeaning(word) {
   const key = word.toLowerCase().trim();
 
-  if (arabicDictionary[key]) {
-    return arabicDictionary[key];
-  }
-
+  if (typeof arabicDictionary !== "object") return "";
   if (typeof nlp !== "function") return "";
 
-  const candidates = [];
+  const candidates = [key];
 
   const verb = nlp(key).verbs().toInfinitive().text().trim().toLowerCase();
   const noun = nlp(key).nouns().toSingular().text().trim().toLowerCase();
@@ -547,13 +545,27 @@ function getLocalMeaning(word) {
   if (noun && noun !== key) candidates.push(noun);
 
   for (const candidate of candidates) {
-    if (arabicDictionary[candidate]) {
-      return arabicDictionary[candidate];
+    const entry = arabicDictionary[candidate];
+    if (!entry) continue;
+
+    const arabicParts = entry.match(
+      /[\u0600-\u06FF][\u0600-\u06FF\s،,؛:()\-]*/g
+    ) || [];
+
+    const cleanParts = [...new Set(
+      arabicParts
+        .map(part => part.replace(/^[،,؛:()\- ]+|[،,؛:()\- ]+$/g, "").trim())
+        .filter(part => part.length > 0)
+    )];
+
+    if (cleanParts.length > 0) {
+      return cleanParts.join("، ");
     }
   }
 
   return "";
 }
+
 
 async function selectWord(event, element) {
  event.stopPropagation();
