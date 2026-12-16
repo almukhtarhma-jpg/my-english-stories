@@ -330,6 +330,9 @@ footer {
   </button>
 
   <div id="externalStoryResult"></div>
+  <div id="externalWordTranslation" class="translation" style="margin-top:12px;padding:12px;background:#eaf7ef;border-right:4px solid #26945b;border-radius:8px;direction:rtl;text-align:right;min-height:44px;">
+    اختر كلمة من القصة الخارجية / Select a word.
+  </div>
 </section>
 
 <section class="vocabulary">
@@ -608,7 +611,10 @@ async function selectWord(event, element) {
   .replace(/^[^A-Za-z'-]+|[^A-Za-z'-]+$/g, "");
  if (!word) return;
 
- const box = document.getElementById("translation");
+ const externalResult = element.closest("#externalStoryResult");
+ const box = externalResult
+  ? document.getElementById("externalWordTranslation")
+  : document.getElementById("translation");
  if (!box) return;
 
  speak(word, false);
