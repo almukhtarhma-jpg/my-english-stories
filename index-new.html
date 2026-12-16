@@ -607,96 +607,66 @@ async function selectWord(event, element) {
 
  const word = element.textContent.trim()
   .replace(/^[^A-Za-z'-]+|[^A-Za-z'-]+$/g, "");
-
  if (!word) return;
 
  const box = document.getElementById("translation");
+ if (!box) return;
 
  speak(word, false);
  box.textContent = "جاري ترجمة: " + word + " ...";
 
- const dictionary = {
-  adam:"آدم",
-  my:"لي / خاصتي",
-  name:"اسم",
-  live:"أعيش",
-  with:"مع",
-  family:"عائلة",
-  mother:"أم",
-  father:"أب",
-  sister:"أخت",
-  love:"نحب",
-  each:"كل",
-  other:"الآخر",
-  every:"كل",
-  evening:"مساء",
-  eat:"نأكل / نتناول",
-  dinner:"العشاء",
-  together:"معاً / سوياً",
-  because:"لأن",
-  although:"على الرغم من",
-  through:"من خلال",
-  enough:"كافٍ",
-  thought:"فكرة",
-  important:"مهم",
-  difference:"اختلاف / فرق",
+ const quickDictionary = {
+  adam:"آدم", my:"لي / خاصتي", name:"اسم", live:"أعيش",
+  with:"مع", family:"عائلة", mother:"أم", father:"أب",
+  sister:"أخت", love:"نحب", each:"كل", other:"الآخر",
+  every:"كل", evening:"مساء", eat:"نأكل / نتناول",
+  dinner:"العشاء", together:"معاً", because:"لأن",
+  although:"على الرغم من", through:"من خلال", enough:"كافٍ",
+  thought:"فكرة", important:"مهم", difference:"اختلاف / فرق",
   beautiful:"جميل"
  };
 
- const lowerWord = word.toLowerCase();
+ let meaning = quickDictionary[word.toLowerCase()] || "";
 
-let meaning = getLocalMeaning(word);
-
-if (!meaning && lowerWord.endsWith("ves")) {
-  const singular = lowerWord.slice(0, -3) + "f";
-  meaning = arabicDictionary[singular] || "";
-}
+ try {
+  if (!meaning && typeof getLocalMeaning === "function") {
+   meaning = getLocalMeaning(word) || "";
+  }
+ } catch (error) {
+  meaning = "";
+ }
 
  if (!meaning) {
   try {
    meaning = await translateStoryChunk(word);
   } catch (error) {
-   // يبقى القاموس المحلي هو المصدر الاحتياطي
+   meaning = "";
   }
  }
 
  if (!meaning) {
-  meaning = "لم تتوفر ترجمة لهذه الكلمة حالياً.";
+  meaning = "لم تتوفر ترجمة لهذه الكلمة حالياً. حاول مرة أخرى لاحقاً.";
  }
 
- // استخراج المعاني العربية فقط
- const arabicParts = meaning.match(
-  /[\u0600-\u06FF][\u0600-\u06FF\s،,؛:()\-]*/g
- ) || [];
-
+ const arabicParts = meaning.match(/[\u0600-\u06FF][\u0600-\u06FF\u064B-\u065F\u0670\s،,؛:()\-]*/g) || [];
  const cleanParts = [...new Set(
-  arabicParts
-   .map(part => part.replace(/^[،,؛:()\-\s]+|[،,؛:()\-\s]+$/g, "").trim())
-   .filter(part => part.length > 0)
+  arabicParts.map(part => part.replace(/^[،,؛:()\-\s]+|[،,؛:()\-\s]+$/g, "").trim()).filter(Boolean)
  )];
-
- if (cleanParts.length > 0) {
-  meaning = cleanParts.slice(0, 2).join("، ");
- }
+ if (cleanParts.length) meaning = cleanParts.slice(0, 2).join("، ");
 
  if (activeWord !== element) return;
 
  box.textContent = word + " = " + meaning;
-
  const saveButton = document.createElement("button");
  saveButton.textContent = "⭐ احفظ الكلمة / Save Word";
  saveButton.type = "button";
-
  saveButton.onclick = function() {
   saveWord(word, meaning);
   saveButton.textContent = "✓ تم الحفظ / Saved";
  };
-
  box.appendChild(document.createElement("br"));
  box.appendChild(saveButton);
 }
-
-
 
 
 function loadVoices() {
