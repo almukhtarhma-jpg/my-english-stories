@@ -713,8 +713,20 @@ function saveWord(word, meaning) {
 
  renderVocabulary();
 
- alert("تم حفظ الكلمة بنجاح ⭐");
-}
+const message = document.createElement("div");
+message.textContent = "✓ تم حفظ الكلمة بنجاح!";
+message.style.cssText = `
+ background:#d9f7e5;
+ color:#16794b;
+ padding:10px;
+ margin-top:10px;
+ border-radius:8px;
+ font-weight:bold;
+ text-align:center;
+`;
+
+const box = document.getElementById("translation");
+box.appendChild(message);
 function renderVocabulary() {
  const dictionary = {
   difference: "اختلاف / فرق",
