@@ -460,12 +460,16 @@ async function translateStoryChunk(text) {
 async function translateCurrentStory() {
  const output = document.getElementById("storyFullTranslation");
 
- if (!currentStory || !currentStory.text) {
-  output.textContent = "افتح قصة أولاً.";
+ const reader = document.getElementById("reader");
+ const storyElement = document.getElementById("storyText");
+ const originalText = (
+  currentStory && currentStory.text ? currentStory.text : (storyElement?.textContent || "")
+ ).trim();
+
+ if (!originalText || reader?.classList.contains("hidden")) {
+  output.textContent = "افتح قصة من المكتبة أولاً.";
   return;
  }
-
- const originalText = currentStory.text.trim();
  output.textContent = "جاري ترجمة القصة كاملة... يرجى الانتظار.";
 
  try {
@@ -677,23 +681,9 @@ if (!meaning && lowerWord.endsWith("ves")) {
 
  if (!meaning) {
   try {
-   const url = "https://api.mymemory.translated.net/get?q="
-    + encodeURIComponent(word) + "&langpair=en|ar";
-
-   const response = await fetch(url);
-   const data = await response.json();
-   const translated = data.responseData?.translatedText || "";
-
-   if (translated.toUpperCase().includes("MYMEMORY WARNING")) {
-    meaning = "انتهى الحد المجاني للترجمة اليوم.";
-   } else if (
-    translated &&
-    translated.trim().toLowerCase() !== word.toLowerCase()
-   ) {
-    meaning = translated;
-   }
+   meaning = await translateStoryChunk(word);
   } catch (error) {
-   // استخدام القاموس المحلي
+   // يبقى القاموس المحلي هو المصدر الاحتياطي
   }
  }
 
