@@ -659,7 +659,7 @@ if (!meaning && lowerWord.endsWith("ves")) {
  )];
 
  if (cleanParts.length > 0) {
-  meaning = cleanParts.join("، ");
+  meaning = cleanParts.slice(0, 2).join("، ");
  }
 
  if (activeWord !== element) return;
