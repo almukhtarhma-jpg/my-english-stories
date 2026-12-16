@@ -490,19 +490,20 @@ async function translateParagraphs(text, statusElement) {
 }
 
 function renderBilingualPairs(pairs) {
- return pairs.map(pair => {
-  const clickableEnglish = pair.english
-   .split(/(\b[A-Za-z'-]+\b)/g)
-   .map(part => /^[A-Za-z'-]+$/.test(part)
-    ? '<span class="word" style="cursor:pointer;" onclick="selectWord(event,this)">' + escapeHTML(part) + '</span>'
-    : escapeHTML(part))
-   .join("");
+ const fullEnglish = pairs.map(pair => pair.english).join(" ").replace(/\s+/g, " ").trim();
+ const fullArabic = pairs.map(pair => pair.arabic).join(" ").replace(/\s+/g, " ").trim();
 
-  return '<div style="padding:12px;margin:10px 0;background:#f7fbf8;border-radius:10px;border-right:4px solid #26945b;">' +
-   '<div dir="ltr" style="text-align:left;color:#40534a;margin-bottom:8px;">' + clickableEnglish + '</div>' +
-   '<div dir="rtl" style="text-align:right;font-size:1.05em;line-height:1.9;">' + escapeHTML(pair.arabic) + '</div>' +
-  '</div>';
- }).join("");
+ const clickableEnglish = fullEnglish
+  .split(/(\b[A-Za-z'-]+\b)/g)
+  .map(part => /^[A-Za-z'-]+$/.test(part)
+   ? '<span class="word" style="cursor:pointer;" onclick="selectWord(event,this)">' + escapeHTML(part) + '</span>'
+   : escapeHTML(part))
+  .join("");
+
+ return '<div style="padding:14px;margin:10px 0;background:#f7fbf8;border-radius:10px;border-right:4px solid #26945b;">' +
+  '<div dir="ltr" style="text-align:left;color:#40534a;line-height:1.9;margin-bottom:14px;">' + clickableEnglish + '</div>' +
+  '<div dir="rtl" style="text-align:right;font-size:1.05em;line-height:1.9;">' + escapeHTML(fullArabic) + '</div>' +
+ '</div>';
 }
 
 async function translateCurrentStory() {
@@ -518,7 +519,7 @@ async function translateCurrentStory() {
   return;
  }
 
- output.textContent = "جاري ترجمة القصة فقرةً فقرة...";
+ output.textContent = "جاري ترجمة القصة كاملة...";
  try {
   const pairs = await translateParagraphs(originalText, output);
   output.innerHTML = renderBilingualPairs(pairs);
