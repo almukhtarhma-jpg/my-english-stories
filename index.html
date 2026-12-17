@@ -968,10 +968,10 @@ function loadOcrEngine() {
   return ocrScriptPromise;
 }
 
-// Enlarge and clean photographed pages before OCR, especially small ebook screenshots.
+// Enlarge small photographed or screenshot pages before OCR.
 async function prepareImageForOcr(file) {
   const bitmap = await createImageBitmap(file);
-  const scale = Math.min(4.5, Math.max(1, 1500 / bitmap.width));
+  const scale = Math.min(5, Math.max(2, 1200 / bitmap.width));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
@@ -983,42 +983,14 @@ async function prepareImageForOcr(file) {
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close?.();
 
-  // Convert to grayscale and use an automatic Otsu threshold to separate
-  // dark letters from the page background without relying on fixed lighting.
+  // Keep grayscale letter edges and fine serifs. Hard black/white thresholding
+  // can erase dots and thin strokes in small book fonts, so use mild contrast only.
   const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
   const pixels = imageData.data;
-  const histogram = new Array(256).fill(0);
   for (let i = 0; i < pixels.length; i += 4) {
-    const gray = Math.round(0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]);
-    pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
-    histogram[gray]++;
-  }
-
-  const total = pixels.length / 4;
-  let sum = 0;
-  for (let i = 0; i < 256; i++) sum += i * histogram[i];
-  let sumBackground = 0;
-  let weightBackground = 0;
-  let bestVariance = 0;
-  let threshold = 175;
-  for (let i = 0; i < 256; i++) {
-    weightBackground += histogram[i];
-    if (!weightBackground) continue;
-    const weightForeground = total - weightBackground;
-    if (!weightForeground) break;
-    sumBackground += i * histogram[i];
-    const meanBackground = sumBackground / weightBackground;
-    const meanForeground = (sum - sumBackground) / weightForeground;
-    const variance = weightBackground * weightForeground * Math.pow(meanBackground - meanForeground, 2);
-    if (variance > bestVariance) {
-      bestVariance = variance;
-      threshold = i;
-    }
-  }
-
-  for (let i = 0; i < pixels.length; i += 4) {
-    const value = pixels[i] < threshold ? 0 : 255;
-    pixels[i] = pixels[i + 1] = pixels[i + 2] = value;
+    const gray = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+    const enhanced = Math.max(0, Math.min(255, (gray - 128) * 1.18 + 128));
+    pixels[i] = pixels[i + 1] = pixels[i + 2] = enhanced;
     pixels[i + 3] = 255;
   }
   context.putImageData(imageData, 0, 0);
