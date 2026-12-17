@@ -235,6 +235,15 @@ button:focus-visible {
   backface-visibility: hidden;
 }
 .story-page.active { display: block; }
+.story-page-number {
+  margin-top: 28px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(151,125,83,.18);
+  text-align: center;
+  color: #8a8174;
+  font: 13px/1.4 Arial, sans-serif;
+  letter-spacing: .5px;
+}
 .story-page.flip-next { animation: bookFlipNext .52s ease both; transform-origin: left center; }
 .story-page.flip-prev { animation: bookFlipPrev .52s ease both; transform-origin: right center; }
 @keyframes bookFlipNext {
@@ -937,6 +946,13 @@ function showStory() {
     });
 
     page.appendChild(span);
+  });
+
+  storyPages.forEach((storyPage, index) => {
+    const pageNumber = document.createElement("div");
+    pageNumber.className = "story-page-number";
+    pageNumber.textContent = "Page " + (index + 1) + " of " + storyPages.length;
+    storyPage.appendChild(pageNumber);
   });
 
   if (storyPages.length) setStoryPage(0);
