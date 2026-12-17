@@ -491,7 +491,7 @@ async function translateSelectedSentence() {
   const storyArea = document.getElementById("story");
 
   // لا تترجم كلمة منفردة؛ هذه الميزة مخصصة للجمل المحددة.
-  if (!sentence || !/\\s/.test(sentence) || !selection.rangeCount ||
+  if (!sentence || !/\s/.test(sentence) || !selection.rangeCount ||
       !storyArea.contains(selection.getRangeAt(0).commonAncestorContainer)) return;
 
   const range = selection.getRangeAt(0).cloneRange();
@@ -537,7 +537,7 @@ async function translateSelectedSentence() {
       const current = window.getSelection();
       const selectedText = current ? current.toString().trim() : "";
       if (selectedText && selectedText !== lastSelection &&
-          /\\s/.test(selectedText) && current.rangeCount &&
+          /\s/.test(selectedText) && current.rangeCount &&
           storyArea.contains(current.getRangeAt(0).commonAncestorContainer)) {
         lastSelection = selectedText;
         translateSelectedSentence();
