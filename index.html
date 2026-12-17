@@ -432,6 +432,12 @@ footer {
       <select id="voiceSelect" class="audio-select audio-voice">
         <option>Loading voices...</option>
       </select>
+      <label for="speechSpeed" class="audio-label">Speed</label>
+      <select id="speechSpeed" class="audio-select" aria-label="Speech speed">
+        <option value="0.85" selected>0.85x</option>
+        <option value="1">1.0x</option>
+        <option value="1.15">1.15x</option>
+      </select>
     </div>
     <h2>📘 Read the Story</h2>
     
@@ -571,7 +577,7 @@ function speakWord(word) {
     speech.lang = "en-US";
   }
 
-  speech.rate = 0.85;
+  speech.rate = Number(document.getElementById("speechSpeed")?.value || 0.85);
   speechSynthesis.speak(speech);
 }
 
@@ -1068,7 +1074,7 @@ function listenStory() {
     speech.lang = "en-US";
   }
 
-  speech.rate = 0.85;
+  speech.rate = Number(document.getElementById("speechSpeed")?.value || 0.85);
 
   let receivedNativeBoundary = false;
   let fallbackTimer = null;
@@ -1091,7 +1097,7 @@ function listenStory() {
   function runFallbackHighlight() {
     if (fallbackStarted || receivedNativeBoundary) return;
     fallbackStarted = true;
-    const rate = 0.85;
+    const rate = speech.rate;
 
     function step() {
       if (receivedNativeBoundary || !speechSynthesis.speaking || speechSynthesis.paused) return;
