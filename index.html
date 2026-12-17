@@ -1001,55 +1001,43 @@ async function prepareImageForOcr(file) {
 }
 
 function cleanOcrEdges(text) {
-  let lines = String(text || "").split(/\r?\n/).map(line => line.trim());
+  let value = String(text || "").replace(/\r/g, "").trim();
+  if (!value) return "";
 
-  const wordsOf = value => value.match(/[A-Za-z][A-Za-z'-]*/g) || [];
-  const isShortFragment = value => {
-    const words = wordsOf(value);
-    return words.length > 0 && words.length <= 4 &&
-      words.every(word => word.length <= 4) &&
-      !/[.!?]/.test(value);
-  };
+  // Remove short OCR garbage before a title, even when OCR joins both on one line.
+  value = value.replace(
+    /^\s*(?:(?:[A-Za-z]{1,4})\s+){1,4}[A-Za-z]{1,4}\s*[|丨]\s*(?=[A-Z][a-z]{2,})/i,
+    ""
+  );
 
+  let lines = value.split("\n").map(line => line.trim());
   while (lines.length && !lines[0]) lines.shift();
   while (lines.length && !lines[lines.length - 1]) lines.pop();
 
-  // Remove a short OCR header fragment before a proper title or paragraph.
-  if (lines.length > 1) {
-    const first = lines[0];
-    const hasOcrMarks = /[|()[\]{}<>\d]/.test(first);
-    const nextLooksLikeText = wordsOf(lines[1]).length >= 2;
-    if (isShortFragment(first) && (hasOcrMarks || nextLooksLikeText)) {
-      lines.shift();
-    }
+  const shortOcrFragment = line => {
+    const words = line.match(/[A-Za-z]+/g) || [];
+    return words.length >= 1 && words.length <= 4 &&
+      words.every(word => word.length <= 4) &&
+      !/[.!?]/.test(line);
+  };
+
+  // Remove a short, noisy first line when a real title or paragraph follows.
+  if (lines.length > 1 && shortOcrFragment(lines[0]) &&
+      (/[|()[\]{}<>\d]/.test(lines[0]) || /^[A-Z][a-z]{2,}/.test(lines[1]))) {
+    lines.shift();
   }
 
-  // Remove a short OCR footer fragment after a complete sentence.
-  if (lines.length > 1) {
-    const lastIndex = lines.length - 1;
-    const previous = lines[lastIndex - 1];
-    const last = lines[lastIndex];
-    if (isShortFragment(last) && /[.!?]["')\]]*$/.test(previous)) {
-      lines.pop();
-    }
+  // Remove a short footer fragment after the final complete sentence.
+  if (lines.length > 1 && shortOcrFragment(lines[lines.length - 1]) &&
+      /[.!?]["')\]]*$/.test(lines[lines.length - 2])) {
+    lines.pop();
   }
 
-  // Also clean obvious noise appended to the end of the final line.
-  if (lines.length) {
-    const lastIndex = lines.length - 1;
-    const last = lines[lastIndex];
-    const endings = [...last.matchAll(/[.!?]["')\]]*(?=\s|$)/g)];
-    const ending = endings[endings.length - 1];
-    if (ending) {
-      const tailStart = ending.index + ending[0].length;
-      const tail = last.slice(tailStart).trim();
-      if (tail && isShortFragment(tail)) {
-        lines[lastIndex] = last.slice(0, tailStart).trim();
-      }
-    }
-  }
+  value = lines.join("\n").trim();
 
-  return lines.filter(Boolean).join("\n").trim();
+  // OCR may append a tiny footer to the same final line.
+  value = value.replace(/(?<=[.!?])\s+[A-Za-z]{1,3}[,;:]?\s*$/, "");
+  return value.trim();
 }
 
 document.getElementById("scanPageInput").addEventListener("change", async event => {
