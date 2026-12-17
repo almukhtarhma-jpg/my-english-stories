@@ -204,6 +204,52 @@ button:focus-visible {
   .audio-toolbar .audio-play { min-width:78px; }
   .audio-voice { max-width:145px; }
 }
+
+/* Mobile reading and audio refinements */
+@media (max-width:640px) {
+  .audio-toolbar {
+    width:100%;
+    max-width:100%;
+    gap:6px;
+    padding:9px 7px;
+    border-radius:15px;
+  }
+  .audio-toolbar button {
+    min-width:36px;
+    padding:8px 10px;
+    font-size:13px;
+  }
+  .audio-toolbar .audio-play { min-width:70px; }
+  .audio-label, .audio-volume { font-size:12px; }
+  .audio-toolbar input[type="range"] { width:68px; }
+  .audio-select { min-width:70px; max-width:125px; padding:7px 8px; font-size:12px; }
+  .audio-voice { max-width:125px; }
+  #speechSpeed { min-width:68px; max-width:78px; }
+  .reading-options { gap:6px !important; }
+  section.reader-section .controls .font-size-button {
+    min-width:42px !important; min-height:40px !important;
+    padding:7px 9px !important; font-size:15px !important;
+  }
+  section.reader-section .controls .theme-button {
+    min-height:40px !important; padding:7px 10px !important;
+    font-size:13px !important;
+  }
+  .reading-theme-label { font-size:12px; margin-left:2px; }
+  #story { width:100%; min-height:300px; border-radius:9px; }
+  .story-page { min-height:280px; padding:22px 16px; }
+  .page-navigation { gap:9px; margin:10px auto; }
+  .page-arrow { width:36px; height:36px; min-width:36px; }
+  #pageStatus { min-width:92px; font-size:13px; }
+  .translation-box { font-size:16px; padding:10px; }
+}
+@media (max-width:380px) {
+  .audio-toolbar { gap:5px; }
+  .audio-toolbar input[type="range"] { width:56px; }
+  .audio-toolbar .audio-play { min-width:62px; }
+  .audio-toolbar button { padding:7px 8px; }
+  .audio-voice { max-width:108px; }
+  .audio-label { font-size:11px; }
+}
 #story {
   direction: ltr;
   text-align: left;
@@ -599,7 +645,7 @@ function showWordTranslation(word, meaning, loading = false, wordElement = null)
 
   const box = document.createElement("div");
   box.className = "word-translation";
-  box.style.cssText = "position:absolute;z-index:25;display:block;direction:rtl;text-align:right;color:#183d2d;font-family:Arial,sans-serif;font-size:16px;font-weight:600;background:#fffdf7;padding:8px 12px;border:1px solid #9bb9a5;border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,.22);line-height:1.7;max-width:90%;width:max-content;white-space:normal;overflow-wrap:anywhere;";
+  box.style.cssText = "position:absolute;z-index:25;display:block;direction:rtl;text-align:right;color:#183d2d;font-family:Arial,sans-serif;font-size:clamp(15px,3.8vw,17px);font-weight:600;background:linear-gradient(145deg,#ffffff,#f2f8f3);padding:10px 14px;border:1px solid #8eaf98;border-radius:12px;box-shadow:0 7px 22px rgba(24,61,45,.2);line-height:1.75;max-width:calc(100% - 20px);width:max-content;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;";
 
   const english = document.createElement("div");
   english.textContent = word;
@@ -748,7 +794,7 @@ async function translateSelectedSentence() {
   const result = document.createElement("div");
   result.className = "sentence-translation";
   result.dataset.source = sentence;
-  result.style.cssText = "position:absolute;z-index:20;display:block;direction:rtl;text-align:right;color:#183d2d;font-family:Arial,sans-serif;font-size:17px;font-weight:600;background:#fffdf7;padding:9px 13px;margin:0;border:1px solid #9bb9a5;border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,.22);line-height:1.8;max-width:90%;width:max-content;white-space:normal;overflow-wrap:anywhere;pointer-events:auto;";
+  result.style.cssText = "position:absolute;z-index:25;display:block;direction:rtl;text-align:right;color:#183d2d;font-family:Arial,sans-serif;font-size:clamp(15px,3.9vw,18px);font-weight:600;background:linear-gradient(145deg,#ffffff,#f2f8f3);padding:11px 15px;margin:0;border:1px solid #8eaf98;border-radius:12px;box-shadow:0 7px 22px rgba(24,61,45,.2);line-height:1.85;max-width:calc(100% - 20px);width:max-content;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;pointer-events:auto;";
   result.textContent = "جارٍ الترجمة...";
   // اعرض الترجمة في فقاعة واضحة قرب الجملة المحددة دون تحريك نص القصة.
   const selectedRect = range.getBoundingClientRect();
