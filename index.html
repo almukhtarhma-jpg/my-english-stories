@@ -276,8 +276,8 @@ button:focus-visible {
 }
 .page-arrow:disabled { opacity: .35; cursor: default; }
 .reading-options { justify-content:center; gap:8px !important; }
-.font-size-button { min-width:42px !important; min-height:40px; padding:7px 10px !important; font-size:15px !important; line-height:1.2; }
-.theme-button { min-width:0 !important; min-height:40px; padding:7px 13px !important; font-size:14px !important; font-weight:600; background:#777; color:#fff; border-radius:7px; }
+section.reader-section .controls .font-size-button { min-width:48px !important; min-height:44px !important; padding:9px 12px !important; font-size:16px !important; line-height:1.2; }
+section.reader-section .controls .theme-button { min-width:0 !important; min-height:44px !important; padding:9px 16px !important; font-size:16px !important; font-weight:600; background:#777; color:#fff; border-radius:7px; }
 .reading-theme-label { font-size:14px; color:var(--muted); margin-left:5px; }
 .page-navigation { display:flex; direction:ltr; align-items:center; justify-content:center; gap:12px; flex-wrap:nowrap; margin:12px auto; }
 .page-navigation .page-arrow { min-width:38px; flex:0 0 38px; }
@@ -432,25 +432,7 @@ footer {
       </select>
     </div>
     <h2>📘 Read the Story</h2>
-    <div class="audio-toolbar" aria-label="Audio controls">
-      <button class="audio-play" type="button" onclick="listenStory()">▶ Play</button>
-      <button class="audio-control" type="button" onclick="pauseStory()" title="Pause" aria-label="Pause">Ⅱ</button>
-      <button class="audio-control" type="button" onclick="resumeStory()" title="Resume" aria-label="Resume">▶</button>
-      <button class="audio-control audio-stop" type="button" onclick="stopStory()" title="Stop" aria-label="Stop">■</button>
-      <label class="audio-volume" for="storyVolume">Volume</label>
-      <input id="storyVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
-      <label for="speed" class="audio-label">Speed</label>
-      <select id="speed" class="audio-select">
-        <option value="0.7">70%</option>
-        <option value="0.85" selected>85%</option>
-        <option value="1">100%</option>
-        <option value="1.15">115%</option>
-      </select>
-      <label for="voiceSelect" class="audio-label">Voice</label>
-      <select id="voiceSelect" class="audio-select audio-voice">
-        <option>Loading voices...</option>
-      </select>
-    </div>
+    
     <p class="small audio-note" id="voiceStatus">الأصوات المتاحة تعتمد على جهازك والمتصفح.</p>
     <p class="small">
       اضغطي على أي كلمة لمعرفة معناها وسماع نطقها، أو ظلّلي جملة لترجمتها.
