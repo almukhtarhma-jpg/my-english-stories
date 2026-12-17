@@ -155,40 +155,21 @@ button:focus-visible {
 .blue:hover { background: #3e6479; }
 .red { background: #a64e4e; }
 .red:hover { background: #873b3b; }
-/* Book-style reading area inspired by a printed storybook */
-.reader-card {
-  background: #e7f0f7;
-  border: 1px solid #c9d9e7;
-  padding: clamp(14px, 2.5vw, 24px);
-}
-.reader-card > h2 { color: #23465f; }
-.reader-card > .small { text-align: center; color: #526b7e; }
-.reader-card > .controls {
-  justify-content: center;
-  align-items: center;
-  background: #f8fbfd;
-  border: 1px solid #c6d4df;
-  border-radius: 28px;
-  padding: 9px 14px;
-  margin: 12px auto 18px;
-  max-width: 680px;
-}
-.reader-card > .controls button { min-width: 120px; }
 #story {
   direction: ltr;
   text-align: left;
-  font-family: Arial, "Segoe UI", sans-serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-size: 21px;
-  line-height: 1.62;
-  color: #171d22;
-  background: #fff;
-  border: 1px solid #d6dce1;
-  border-radius: 2px;
-  padding: 38px clamp(22px, 6vw, 70px);
+  line-height: 2.05;
+  color: #382f25;
+  background: #f5eedf;
+  border: 1px solid #e1d4bc;
+  border-radius: 5px 13px 13px 5px;
+  padding: 18px;
   margin: 18px auto 4px;
-  max-width: 900px;
-  min-height: 700px;
-  box-shadow: 0 8px 22px rgba(31,54,72,.14);
+  max-width: 820px;
+  min-height: 590px;
+  box-shadow: 0 9px 26px rgba(76,57,31,.13), inset 8px 0 14px rgba(107,83,48,.06);
   overflow: hidden;
   overflow-wrap: break-word;
   position: relative;
@@ -197,38 +178,12 @@ button:focus-visible {
 #story .sentence-translation { font-family: Arial, sans-serif; }
 .story-page {
   display: none;
-  min-height: 620px;
-  padding: 20px 2px 30px;
-  background: #fff;
+  min-height: 550px;
+  padding: 30px 34px;
+  background: linear-gradient(90deg, rgba(142,112,68,.055), transparent 5%, transparent 96%, rgba(142,112,68,.035));
+  border-left: 1px solid rgba(151,125,83,.12);
   transform-style: preserve-3d;
   backface-visibility: hidden;
-}
-.story-page.active { display: block; }
-.book-page-heading {
-  text-align: center;
-  color: #70777d;
-  border-bottom: 1px solid #aeb7bd;
-  margin: 0 0 24px;
-  padding: 0 0 18px;
-  font-family: Arial, sans-serif;
-  line-height: 1.45;
-}
-.book-page-heading strong {
-  display: block;
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: .3px;
-}
-.book-page-heading span {
-  display: block;
-  font-size: 15px;
-  font-style: italic;
-}
-.story-chapter-label {
-  display: block;
-  font: 600 17px/1.5 Arial, sans-serif;
-  margin: 0 0 12px;
-  color: #252b30;
 }
 .story-page.active { display: block; }
 .story-page.flip-next { animation: bookFlipNext .52s ease both; transform-origin: left center; }
@@ -246,13 +201,7 @@ button:focus-visible {
 .page-navigation { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin:12px auto; }
 .page-navigation button { min-width:112px; }
 #pageStatus { color:var(--muted); font-size:14px; font-weight:650; min-width:80px; text-align:center; }
-@media (max-width:640px) {
-  #story { min-height:600px; padding:20px 18px; font-size:18px; }
-  .story-page { min-height:550px; padding:14px 2px 22px; }
-  .book-page-heading strong { font-size:19px; }
-  .reader-card > .controls { border-radius:16px; }
-  .reader-card > .controls button { min-width:0; flex:1 1 42%; }
-}
+@media (max-width:640px) { .story-page { min-height:320px; } }
 .word {
   display: inline-flex;
   flex-direction: column-reverse;
@@ -406,7 +355,7 @@ footer {
     </div>
   </section>
 
-  <section class="card reader-card">
+  <section class="card">
     <h2>📘 Read the Story</h2>
     <p class="small">
       اضغطي على أي كلمة لمعرفة معناها وسماع نطقها، أو ظلّلي جملة لترجمتها.
@@ -899,21 +848,6 @@ function showStory() {
     page = document.createElement("div");
     page.className = "story-page";
     page.dataset.page = storyPages.length;
-    if (storyPages.length === 0) {
-      const heading = document.createElement("div");
-      heading.className = "book-page-heading";
-      const title = document.createElement("strong");
-      title.textContent = "My English Story";
-      const subtitle = document.createElement("span");
-      subtitle.textContent = "Read • Listen • Learn";
-      heading.append(title, subtitle);
-      page.appendChild(heading);
-    } else if (storyPages.length === 1) {
-      const chapter = document.createElement("div");
-      chapter.className = "story-chapter-label";
-      chapter.textContent = "CHAPTER 1";
-      page.appendChild(chapter);
-    }
     storyPages.push(page);
     area.appendChild(page);
   }
