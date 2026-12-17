@@ -1179,7 +1179,7 @@ function listenStory() {
       const clean = span.dataset.word || raw;
       const punctuation = /[.!?]["')\]]*$/.test(raw) ? 520
         : /[,;:]["')\]]*$/.test(raw) ? 260 : 0;
-      const delay = Math.max(190, Math.min(850, (clean.length * 82 + 115) / speech.rate + punctuation);
+      const delay = Math.max(190, Math.min(850, (clean.length * 82 + 115) / speech.rate + punctuation));
       scheduleFallbackStepAfter(delay);
     }, delay);
   }
