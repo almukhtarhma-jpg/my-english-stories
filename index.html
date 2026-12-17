@@ -571,9 +571,29 @@ async function translateSelectedSentence() {
       }
       speechSynthesis.cancel();
       const speech = new SpeechSynthesisUtterance(translated);
-      speech.lang = "ar";
+      const availableVoices = speechSynthesis.getVoices();
+      const arabicVoice = availableVoices.find(v =>
+        /^ar([_-]|$)/i.test(v.lang)
+      );
+      if (arabicVoice) {
+        speech.voice = arabicVoice;
+        speech.lang = arabicVoice.lang;
+      } else {
+        speech.lang = "ar-SA";
+      }
       speech.rate = 0.9;
+      speech.onstart = () => {
+        listenButton.textContent = "🔊 جارٍ الاستماع...";
+      };
+      speech.onend = () => {
+        listenButton.textContent = "🔊 استماع";
+      };
+      speech.onerror = () => {
+        listenButton.textContent = "🔊 استماع";
+        alert("لم يعمل الصوت العربي. تأكد من وجود صوت عربي في إعدادات الأصوات على جهازك.");
+      };
       speechSynthesis.speak(speech);
+      speechSynthesis.resume();
     });
     result.append(translationText, document.createElement("br"), listenButton);
   } catch (error) {
