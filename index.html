@@ -361,6 +361,21 @@ footer {
     </div>
   </section>
 
+  <section class="card" id="learningLevelCard">
+    <h2>🎯 My English Level – مستوى الإنجليزية</h2>
+    <p class="small">اختاري المستوى الأقرب لقدرتك الحالية. يمكنك تغييره في أي وقت، وسيحفظ التطبيق اختيارك على هذا الجهاز.</p>
+    <label for="learningLevel">مستواي الحالي:</label>
+    <select id="learningLevel" onchange="updateLearningLevel()">
+      <option value="beginner">Beginner – مبتدئ (A1–A2)</option>
+      <option value="intermediate">Intermediate – متوسط (B1–B2)</option>
+      <option value="advanced">Advanced – متقدم (C1–C2)</option>
+    </select>
+    <div class="review-panel" style="margin-bottom:0">
+      <strong id="levelRecommendationTitle">توصيات للمستوى المبتدئ</strong>
+      <p id="levelRecommendation" style="margin:8px 0 0">ابدئي بقصص قصيرة وواضحة، بجمل بسيطة وكلمات شائعة. اختاري موضوعات الحياة اليومية والحكايات السهلة، واقرئي فقرة صغيرة في كل مرة.</p>
+    </div>
+  </section>
+
   <section class="card">
     <h2>🎙 Choose Your Reader</h2>
 
@@ -452,6 +467,41 @@ let savedWords = JSON.parse(
 );
 
 let storyWords = [];
+
+const learningLevelGuidance = {
+  beginner: {
+    title: "توصيات للمستوى المبتدئ (A1–A2)",
+    text: "ابدئي بقصص قصيرة وواضحة، بجمل بسيطة وكلمات شائعة. اختاري موضوعات الحياة اليومية والحكايات السهلة، واقرئي فقرة صغيرة في كل مرة. لا تقلقي من التوقف للترجمة."
+  },
+  intermediate: {
+    title: "توصيات للمستوى المتوسط (B1–B2)",
+    text: "اختاري قصصاً أطول قليلاً وحوارات ومقالات مبسطة. جرّبي تخمين معنى الكلمة من سياقها قبل الضغط عليها، وركّزي على التعبيرات والجمل المركبة."
+  },
+  advanced: {
+    title: "توصيات للمستوى المتقدم (C1–C2)",
+    text: "اختاري الروايات والمقالات الأصلية والموضوعات المتخصصة. ركّزي على المفردات الدقيقة والتعبيرات الاصطلاحية، وحاولي تلخيص كل فقرة بالإنجليزية بعد قراءتها."
+  }
+};
+
+function updateLearningLevel() {
+  const select = document.getElementById("learningLevel");
+  if (!select) return;
+  const level = learningLevelGuidance[select.value] ? select.value : "beginner";
+  localStorage.setItem("myEnglishLevel", level);
+  document.getElementById("levelRecommendationTitle").textContent =
+    learningLevelGuidance[level].title;
+  document.getElementById("levelRecommendation").textContent =
+    learningLevelGuidance[level].text;
+}
+
+function loadLearningLevel() {
+  const saved = localStorage.getItem("myEnglishLevel");
+  const select = document.getElementById("learningLevel");
+  if (select) {
+    select.value = learningLevelGuidance[saved] ? saved : "beginner";
+    updateLearningLevel();
+  }
+}
 
 function loadVoices() {
   if (!("speechSynthesis" in window)) {
@@ -1275,6 +1325,7 @@ if (previouslySavedStory) {
 
 showVocabulary();
 updateLearningStats();
+loadLearningLevel();
 </script>
 
 </body>
