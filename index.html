@@ -556,59 +556,7 @@ async function translateSelectedSentence() {
     const translated = await getArabicTranslation(sentence);
     if (!translated) throw new Error("No translation returned");
     result.replaceChildren();
-    const translationText = document.createElement("span");
-    translationText.textContent = translated;
-    const listenButton = document.createElement("button");
-    listenButton.type = "button";
-    listenButton.textContent = "🔊 استماع";
-    listenButton.title = "استمع إلى ترجمة الجملة بالعربية";
-    listenButton.style.cssText = "display:inline-block;margin:7px 0 0 8px;padding:5px 10px;border:0;border-radius:6px;background:#e6f1e9;color:#183d2d;cursor:pointer;font-size:14px;";
-    listenButton.addEventListener("mousedown", event => event.preventDefault());
-    listenButton.addEventListener("click", () => {
-      // استخدم نطق Google العربي أولاً لأنه لا يعتمد على وجود صوت عربي مثبت على الجهاز.
-      listenButton.textContent = "🔊 جارٍ الاستماع...";
-      listenButton.disabled = true;
-      const audioUrl = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=" + encodeURIComponent(translated);
-      const audio = new Audio(audioUrl);
-      let fallbackStarted = false;
-
-      const restoreButton = () => {
-        listenButton.textContent = "🔊 استماع";
-        listenButton.disabled = false;
-      };
-
-      audio.onended = restoreButton;
-      audio.onerror = () => {
-        if (fallbackStarted) {
-          restoreButton();
-          alert("تعذر تشغيل الصوت. تحققي من اتصال الإنترنت.");
-          return;
-        }
-        fallbackStarted = true;
-        if (!("speechSynthesis" in window)) {
-          restoreButton();
-          alert("الصوت غير مدعوم في هذا المتصفح.");
-          return;
-        }
-        speechSynthesis.cancel();
-        const speech = new SpeechSynthesisUtterance(translated);
-        speech.lang = "ar";
-        speech.rate = 0.9;
-        speech.onend = restoreButton;
-        speech.onerror = () => {
-          restoreButton();
-          alert("لا يتوفر صوت عربي على هذا الجهاز.");
-        };
-        speechSynthesis.speak(speech);
-      };
-
-      // يبدأ التشغيل مباشرة من ضغطة المستخدم لتفادي حظر التشغيل التلقائي.
-      const playback = audio.play();
-      if (playback && typeof playback.catch === "function") {
-        playback.catch(() => audio.onerror && audio.onerror());
-      }
-    });
-    result.append(translationText, document.createElement("br"), listenButton);
+    result.textContent = translated;
   } catch (error) {
     result.textContent = "تعذرت الترجمة الآن. حاولي تحديد الجملة مرة أخرى لاحقاً.";
   }
