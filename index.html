@@ -583,12 +583,16 @@ function loadVoices() {
   });
 
   const stillAvailable = englishVoices.find(v => v.name === previouslySelected);
+  const settings = readReadingSettings();
+  const savedVoice = englishVoices.find(v => v.name === settings.voice);
   const preferred = englishVoices.find(v => naturalVoiceScore(v) >= 80)
     || englishVoices.find(v => v.lang.toLowerCase() === "en-us")
     || englishVoices[0];
 
   if (stillAvailable) {
     select.value = stillAvailable.name;
+  } else if (savedVoice) {
+    select.value = savedVoice.name;
   } else if (preferred) {
     select.value = preferred.name;
   }
@@ -871,17 +875,63 @@ async function translateSelectedSentence() {
 })(); 
 
 let storyFontSize = 21;
+const READING_SETTINGS_KEY = "myReadingSettings";
+
+function readReadingSettings() {
+  try {
+    return JSON.parse(localStorage.getItem(READING_SETTINGS_KEY) || "{}");
+  } catch (error) {
+    return {};
+  }
+}
+
+function saveReadingSettings() {
+  const story = document.getElementById("story");
+  const settings = {
+    voice: document.getElementById("voiceSelect")?.value || "",
+    speed: document.getElementById("speechSpeed")?.value || "0.85",
+    volume: document.getElementById("storyVolume")?.value || "1",
+    theme: story?.classList.contains("theme-dark") ? "dark"
+      : story?.classList.contains("theme-medium") ? "medium" : "light",
+    fontSize: storyFontSize
+  };
+  try {
+    localStorage.setItem(READING_SETTINGS_KEY, JSON.stringify(settings));
+  } catch (error) {
+    // The app remains usable even if browser storage is unavailable.
+  }
+}
+
+function restoreReadingSettings() {
+  const settings = readReadingSettings();
+  const speed = document.getElementById("speechSpeed");
+  const volume = document.getElementById("storyVolume");
+  if (speed && ["0.6", "0.7", "0.85", "1", "1.15"].includes(String(settings.speed))) {
+    speed.value = String(settings.speed);
+  }
+  if (volume && Number.isFinite(Number(settings.volume))) {
+    volume.value = String(Math.max(0, Math.min(1, Number(settings.volume))));
+  }
+  if (Number.isFinite(Number(settings.fontSize))) {
+    storyFontSize = Math.max(16, Math.min(30, Number(settings.fontSize)));
+  }
+  setReadingTheme(["light", "medium", "dark"].includes(settings.theme) ? settings.theme : "light");
+  const story = document.getElementById("story");
+  if (story) story.style.fontSize = storyFontSize + "px";
+}
 
 function setReadingTheme(theme) {
   const story = document.getElementById("story");
   if (!story) return;
   story.classList.remove("theme-light", "theme-medium", "theme-dark");
   if (theme !== "light") story.classList.add("theme-" + theme);
+  saveReadingSettings();
 }
 
 function changeStoryFont(amount) {
   storyFontSize = Math.max(16, Math.min(30, storyFontSize + amount));
   document.getElementById("story").style.fontSize = storyFontSize + "px";
+  saveReadingSettings();
 }
 
 // Split pasted story text into reading pages automatically.
@@ -1351,6 +1401,16 @@ function exportWords() {
 
   URL.revokeObjectURL(url);
 }
+// Restore reading preferences and save changes automatically.
+restoreReadingSettings();
+["voiceSelect", "speechSpeed", "storyVolume"].forEach(id => {
+  const control = document.getElementById(id);
+  if (control) {
+    control.addEventListener("change", saveReadingSettings);
+    if (id === "storyVolume") control.addEventListener("input", saveReadingSettings);
+  }
+});
+
 // Restore the previously saved story when the app is opened.
 const previouslySavedStory = localStorage.getItem("mySavedStory");
 if (previouslySavedStory) {
