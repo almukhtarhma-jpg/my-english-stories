@@ -1020,17 +1020,48 @@ document.getElementById("scanPageInput").addEventListener("change", async event 
     const Tesseract = await loadOcrEngine();
     const preparedImage = await prepareImageForOcr(file);
     worker = await Tesseract.createWorker("eng");
-    await worker.setParameters({
-      tessedit_pageseg_mode: "6",
-      preserve_interword_spaces: "1",
-      user_defined_dpi: "300"
-    });
-    const result = await worker.recognize(preparedImage);
-    const recognizedText = (result.data.text || "")
-      .replace(/[ \\t]+/g, " ")
-      .replace(/ *\\n */g, "\\n")
-      .replace(/\\n{3,}/g, "\\n\\n")
-      .trim();
+
+    // Compare multiple OCR layouts and both the original and enhanced image.
+    // The highest combined confidence/readability score is kept.
+    const candidates = [];
+    const passes = [
+      { image: file, mode: "6", label: "original block" },
+      { image: preparedImage, mode: "6", label: "enhanced block" },
+      { image: preparedImage, mode: "11", label: "enhanced text" }
+    ];
+
+    for (const pass of passes) {
+      await worker.setParameters({
+        tessedit_pageseg_mode: pass.mode,
+        preserve_interword_spaces: "1",
+        user_defined_dpi: "300"
+      });
+      const result = await worker.recognize(pass.image);
+      const text = (result.data.text || "")
+        .replace(/[ \t]+/g, " ")
+        .replace(/ *\n */g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+      if (!text) continue;
+      const words = text.match(/[A-Za-z][A-Za-z'-]*/g) || [];
+      const letters = (text.match(/[A-Za-z]/g) || []).length;
+      const oddChars = (text.match(/[^A-Za-z0-9\s.,!?;:'"()-]/g) || []).length;
+      const usefulWords = words.filter(word => word.length >= 2).length;
+      const readability = (usefulWords / Math.max(1, words.length)) * 100
+        + (letters / Math.max(1, text.length)) * 20
+        - (oddChars / Math.max(1, text.length)) * 35;
+      const confidence = Number(result.data.confidence) || 0;
+      candidates.push({
+        text,
+        score: confidence * 0.7 + readability * 0.3,
+        confidence,
+        label: pass.label
+      });
+    }
+
+    candidates.sort((a, b) => b.score - a.score);
+    const recognizedText = candidates[0]?.text || "";
 
     if (!recognizedText) {
       status.textContent = "لم أتمكن من قراءة النص. جرّبي صورة أوضح وبإضاءة جيدة.";
@@ -1040,10 +1071,10 @@ document.getElementById("scanPageInput").addEventListener("change", async event 
     const input = document.getElementById("storyInput");
     const existingText = input.value.trim();
     input.value = existingText
-      ? existingText + "\\n\\n" + recognizedText
+      ? existingText + "\n\n" + recognizedText
       : recognizedText;
     showStory();
-    status.textContent = "تم استخراج النص. راجعيه في مربع القصة وصححي أي كلمة غير واضحة قبل القراءة.";
+    status.textContent = "تمت مقارنة عدة قراءات واختيار الأفضل. راجعي الكلمات في مربع القصة وصححي ما يحتاج إلى تصحيح.";
   } catch (error) {
     console.error("Page scan error:", error);
     status.textContent = "تعذّر استخراج النص. تحققي من اتصال الإنترنت وحاولي مرة أخرى.";
