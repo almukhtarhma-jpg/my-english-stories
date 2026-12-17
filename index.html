@@ -1053,13 +1053,30 @@ document.getElementById("scanPageInput").addEventListener("change", async event 
   }
 
   if (scanButton) scanButton.disabled = true;
-  status.textContent = "جاري تحسين وضوح الصورة ثم قراءة النص الإنجليزي... قد يستغرق ذلك بعض الوقت.";
+  status.textContent = "جاري تحميل أداة قراءة الصور...";
 
   let worker;
   try {
     const Tesseract = await loadOcrEngine();
+    status.textContent = "جاري تحسين وضوح الصورة...";
     const preparedImage = await prepareImageForOcr(file);
-    worker = await Tesseract.createWorker("eng");
+
+    status.textContent = "جاري تشغيل قارئ النص الإنجليزي لأول مرة...";
+    worker = await Tesseract.createWorker("eng", 1, {
+      workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js",
+      corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js",
+      langPath: "https://tessdata.projectnaptha.com/4.0.0",
+      logger: message => {
+        if (message.status === "loading language traineddata") {
+          status.textContent = "جاري تحميل بيانات اللغة الإنجليزية...";
+        } else if (message.status === "initializing tesseract") {
+          status.textContent = "جاري تجهيز قارئ النص...";
+        } else if (message.status === "recognizing text") {
+          const percent = Math.round((message.progress || 0) * 100);
+          status.textContent = "جاري قراءة الصورة... " + percent + "%";
+        }
+      }
+    });
 
     // Compare multiple OCR layouts and both the original and enhanced image.
     // The highest combined confidence/readability score is kept.
