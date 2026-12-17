@@ -462,15 +462,15 @@ footer {
 <div class="container">
 
   <section class="card">
-    <h2>📖 Add Your Story</h2>
+    <h2>📝 Add Your Text</h2>
     <textarea id="storyInput"
-      placeholder="Paste your English story here..."></textarea>
+      placeholder="Paste your English text here..."></textarea>
     <div class="controls">
-      <button onclick="showStory()">Show Story</button>
+      <button onclick="showStory()">Show Text</button>
       <button class="blue" type="button" onclick="document.getElementById('scanPageInput').click()">📷 Scan Page</button>
       <input id="scanPageInput" type="file" accept="image/*" capture="environment" hidden>
-      <button class="blue" onclick="saveStory()">💾 Save Story</button>
-      <button class="red" onclick="clearStory()">🗑️ Clear Story</button>
+      <button class="blue" onclick="saveStory()">💾 Save Text</button>
+      <button class="red" onclick="clearStory()">🗑️ Clear Text</button>
     </div>
     <p class="small" id="scanStatus" role="status" aria-live="polite">صوّري صفحة واضحة باللغة الإنجليزية لتحويلها إلى نص.</p>
   </section>
@@ -496,7 +496,7 @@ footer {
         <option value="1.15">1.15x</option>
       </select>
     </div>
-    <h2>📘 Read the Story</h2>
+    <h2>📘 Read the Text</h2>
     
     <p class="small audio-note" id="voiceStatus">الأصوات المتاحة تعتمد على جهازك والمتصفح.</p>
     <p class="small">
@@ -510,7 +510,7 @@ footer {
       <button class="theme-button" type="button" onclick="setReadingTheme('medium')">Medium</button>
       <button class="theme-button" type="button" onclick="setReadingTheme('dark')">Dark</button>
     </div>
- <div id="story">Your story will appear here...</div>
+ <div id="story">Your text will appear here...</div>
     <div class="page-navigation" aria-label="Story page navigation">
       <button class="page-arrow" id="prevPageBtn" type="button" onclick="changeStoryPage(-1)" disabled aria-label="Previous page">‹</button>
       <span id="pageStatus">0 / 0</span>
@@ -1154,15 +1154,15 @@ document.getElementById("scanPageInput").addEventListener("change", async event 
 function saveStory() {
   const text = document.getElementById("storyInput").value.trim();
   if (!text) {
-    alert("أضيفي القصة أولاً ثم احفظيها.");
+    alert("أضيفي النص أولاً ثم احفظيه.");
     return;
   }
   localStorage.setItem("mySavedStory", text);
-  alert("تم حفظ القصة على هذا الجهاز.");
+  alert("تم حفظ النص على هذا الجهاز.");
 }
 
 function clearStory() {
-  if (!confirm("هل تريدين مسح القصة الحالية؟")) return;
+  if (!confirm("هل تريدين مسح النص الحالي؟")) return;
   stopStory();
   document.getElementById("storyInput").value = "";
   document.getElementById("story").replaceChildren();
@@ -1247,7 +1247,7 @@ function showStory() {
   const area = document.getElementById("story");
 
   if (!text) {
-    alert("Please enter a story first.");
+    alert("Please enter some text first.");
     return;
   }
 
@@ -1339,7 +1339,7 @@ function listenStory() {
   const fullText = document.getElementById("storyInput").value.trim();
 
   if (!fullText) {
-    alert("Please enter a story first.");
+    alert("Please enter some text first.");
     return;
   }
 
