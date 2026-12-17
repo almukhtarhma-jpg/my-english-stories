@@ -735,7 +735,7 @@ function showVocabulary() {
   const table = document.createElement("table");
   const head = document.createElement("tr");
 
-  ["English", "العربية", "إجراء"].forEach(label => {
+  ["English", "العربية", "استماع / حذف"].forEach(label => {
     const th = document.createElement("th");
     th.textContent = label;
     head.appendChild(th);
@@ -753,6 +753,14 @@ function showVocabulary() {
     meaning.textContent = item.meaning;
 
     const action = document.createElement("td");
+
+    const listenBtn = document.createElement("button");
+    listenBtn.className = "blue";
+    listenBtn.type = "button";
+    listenBtn.textContent = "🔊 استماع";
+    listenBtn.title = "استمع إلى نطق الكلمة الإنجليزية";
+    listenBtn.onclick = () => speakWord(item.word);
+
     const btn = document.createElement("button");
     btn.className = "red";
     btn.textContent = "حذف";
@@ -769,7 +777,7 @@ function showVocabulary() {
       showVocabulary();
     };
 
-    action.appendChild(btn);
+    action.append(listenBtn, btn);
     row.append(word, meaning, action);
     table.appendChild(row);
   });
