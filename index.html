@@ -183,7 +183,11 @@ footer {
     <h2>📖 Add Your Story</h2>
     <textarea id="storyInput"
       placeholder="Paste your English story here..."></textarea>
-    <button onclick="showStory()">عرض القصة</button>
+    <div class="controls">
+      <button onclick="showStory()">عرض القصة</button>
+      <button class="blue" onclick="saveStory()">💾 حفظ القصة</button>
+      <button class="red" onclick="clearStory()">🗑️ مسح القصة</button>
+    </div>
   </section>
 
   <section class="card">
@@ -238,9 +242,14 @@ footer {
 
     <div id="vocabulary"></div>
 
-    <button class="blue" onclick="exportWords()">
-      حفظ الكلمات في ملف
-    </button>
+    <div class="controls">
+      <button class="blue" onclick="exportWords()">
+        حفظ الكلمات في ملف
+      </button>
+      <button class="red" onclick="clearDifficultWords()">
+        🗑️ مسح الكلمات الصعبة
+      </button>
+    </div>
   </section>
 
 </div>
@@ -449,6 +458,40 @@ async function addTranslation(word, wordElement) {
 
     box.append(selected, message, retry);
   }
+}
+
+function saveStory() {
+  const text = document.getElementById("storyInput").value.trim();
+  if (!text) {
+    alert("أضيفي القصة أولاً ثم احفظيها.");
+    return;
+  }
+  localStorage.setItem("mySavedStory", text);
+  alert("تم حفظ القصة على هذا الجهاز.");
+}
+
+function clearStory() {
+  if (!confirm("هل تريدين مسح القصة الحالية؟")) return;
+  stopStory();
+  document.getElementById("storyInput").value = "";
+  document.getElementById("story").replaceChildren();
+  document.getElementById("liveTranslation").replaceChildren();
+  storyWords = [];
+  localStorage.removeItem("mySavedStory");
+  showVocabulary();
+}
+
+function clearDifficultWords() {
+  if (!savedWords.length) {
+    alert("لا توجد كلمات صعبة محفوظة لمسحها.");
+    return;
+  }
+  if (!confirm("هل تريدين مسح جميع الكلمات الصعبة المحفوظة؟")) return;
+  savedWords = [];
+  localStorage.removeItem("myVocabulary");
+  storyWords = [];
+  showVocabulary();
+  alert("تم مسح جميع الكلمات الصعبة المحفوظة.");
 }
 
 function showStory() {
@@ -768,6 +811,12 @@ function exportWords() {
 
   URL.revokeObjectURL(url);
 }
+// Restore the previously saved story when the app is opened.
+const previouslySavedStory = localStorage.getItem("mySavedStory");
+if (previouslySavedStory) {
+  document.getElementById("storyInput").value = previouslySavedStory;
+}
+
 showVocabulary();
 </script>
 
