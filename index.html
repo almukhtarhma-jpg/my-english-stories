@@ -250,30 +250,6 @@ tbody tr:hover { background: #fafcfb; }
   border: 1px dashed #d6e3d9;
   border-radius: 11px;
 }
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
-}
-.stat-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 92px;
-  padding: 13px 8px;
-  text-align: center;
-  background: linear-gradient(145deg, #f3f8f4, #ffffff);
-  border: 1px solid #dce9df;
-  border-radius: 13px;
-}
-.stat-item span { color: var(--muted); font-size: 12px; }
-.stat-item strong { color: var(--green-900); font-size: 27px; line-height: 1.2; }
-@media (max-width: 640px) {
-  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 footer {
   text-align: center;
   padding: 22px 16px 30px;
@@ -361,19 +337,11 @@ footer {
   <p>ستظهر هنا ترجمة الكلمة أثناء القراءة</p>
 </div>
 
-  <section class="card" id="learningStats">
-    <h2>📊 Learning Progress – إحصائيات التعلم</h2>
-    <p class="small">تابعي تطورك في قراءة القصص وتعلّم الكلمات الإنجليزية.</p>
-    <div class="stats-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-      <div class="stat-item"><span>إجمالي الكلمات المحفوظة</span><strong id="statTotalWords">0</strong></div>
-      <div class="stat-item"><span>القصص التي قرأتها</span><strong id="statStoriesRead">0</strong></div>
-    </div>
-  </section>
 
   <section class="card">
     <h2>⭐ My Vocabulary – قاموسي الشخصي</h2>
     <p class="small">
-      احفظي الكلمات التي تتعلمينها وراجعيها بانتظام حتى تثبت في ذاكرتك.
+      احفظي الكلمات الجديدة وعودي إليها متى أردتِ.
     </p>
 
     <div id="vocabulary"></div>
@@ -753,7 +721,6 @@ function showStory() {
   stopStory();
   area.replaceChildren();
   storyWords = [];
-  recordStoryRead(text);
 
   const parts = text.match(/\s+|[^\s]+/g) || [];
   let position = 0;
@@ -799,87 +766,6 @@ function showStory() {
 
 
    
-
-async function translateDifficultWords() {
-  const text = document.getElementById("storyInput").value.trim();
-
-  if (!text) {
-    alert("أضيفي القصة أولاً.");
-    return;
-  }
-
-  const commonWords = new Set((
-    "the a an and or but if in on at to of for from by with " +
-    "is am are was were be been being have has had do does did " +
-    "he she it they we you i my your his her their our " +
-    "this that these those who what when where why how " +
-    "not no yes very so too as than then there here " +
-    "one two all some any each every more most much many " +
-    "can could will would shall should may might must " +
-    "said say says went go going come came get got make made " +
-    "take took see saw look looked know knew think thought " +
-    "man woman men women people time day night room house " +
-    "and me him them us up down out into over after before " +
-    "about again just only also even still well back now " +
-    "hadn't didn't isn't wasn't weren't don't can't"
-  ).split(/\s+/));
-
-  const words = text.match(/\b[a-zA-Z']+\b/g) || [];
-
-  const candidates = [...new Set(
-    words.map(w => w.toLowerCase())
-  )].filter(w =>
-    w.length > 5 &&
-    !commonWords.has(w) &&
-    !savedWords.some(
-      item => item.word.toLowerCase() === w
-    )
-  ).slice(0, 12);
-
-  if (!candidates.length) {
-    alert("لا توجد كلمات جديدة مقترحة للترجمة.");
-    return;
-  }
-
-  storyWords = candidates;
-
- const area = document.getElementById("vocabulary");
-  area.textContent = "جاري ترجم ة الكلمات، انتظري قليلاً...";
-
-  for (const word of candidates) {
-    try {
-      const url =
-        "https://api.mymemory.translated.net/get?q=" +
-        encodeURIComponent(word) +
-        "&langpair=en|ar";
-
-      const response = await fetch(url);
-      if (!response.ok) continue;
-
-      const data = await response.json();
-      const meaning = data.responseData.translatedText;
-
-      if (meaning && data.responseStatus === 200) {
-        savedWords.push({ word, meaning });
-
-        localStorage.setItem(
-          "myVocabulary",
-          JSON.stringify(savedWords)
-        );
-      }
-
-      showVocabulary();
-
-    } catch (error) {
-      console.log("Could not translate:", word);
-    }
-  }
-
-  showVocabulary();
-  alert("انتهت ترجمة الكلمات المقترحة!");
-}
-
- 
 
 
 function listenStory() {
@@ -977,40 +863,6 @@ function stopStory() {
   }
 }
 
-function getReadStories() {
-  try {
-    return JSON.parse(localStorage.getItem("myReadStories") || "[]");
-  } catch (error) {
-    return [];
-  }
-}
-
-function recordStoryRead(text) {
-  // A stable lightweight fingerprint avoids saving full story text in reading history.
-  let hash = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    hash ^= text.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  const id = (hash >>> 0).toString(16);
-  const history = getReadStories();
-  if (!history.some(item => item.id === id)) {
-    const title = text.split(/[.!?\\n]/)[0].trim().slice(0, 70) || "قصة";
-    history.push({ id, title, readAt: Date.now() });
-    localStorage.setItem("myReadStories", JSON.stringify(history));
-  }
-  updateLearningStats();
-}
-
-function updateLearningStats() {
-  const set = (id, value) => {
-    const element = document.getElementById(id);
-    if (element) element.textContent = String(value);
-  };
-  set("statTotalWords", savedWords.length);
-  set("statStoriesRead", getReadStories().length);
-}
-
 function showVocabulary() {
   const area = document.getElementById("vocabulary");
   area.replaceChildren();
@@ -1074,7 +926,6 @@ function showVocabulary() {
   });
 
   area.appendChild(table);
-  updateLearningStats();
 }
 
 function exportWords() {
@@ -1114,7 +965,6 @@ if (previouslySavedStory) {
 }
 
 showVocabulary();
-updateLearningStats();
 </script>
 
 </body>
