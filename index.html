@@ -1009,9 +1009,9 @@ document.addEventListener("input", event => {
 });
 
 function listenStory() {
-  const text = document.getElementById("storyInput").value.trim();
+  const fullText = document.getElementById("storyInput").value.trim();
 
-  if (!text) {
+  if (!fullText) {
     alert("Please enter a story first.");
     return;
   }
@@ -1021,9 +1021,22 @@ function listenStory() {
     return;
   }
 
+  // اقرأ الصفحة المفتوحة فقط، ولا تبدأ من أول القصة كل مرة.
+  const page = storyPages[currentStoryPage];
+  const pageWords = page ? page.querySelectorAll(".word") : [];
+  if (!pageWords.length) {
+    alert("There is no text on this page to read.");
+    return;
+  }
+
+  const pageStart = Number(pageWords[0].dataset.start);
+  const pageEnd = Number(pageWords[pageWords.length - 1].dataset.end);
+  const pageText = fullText.slice(pageStart, pageEnd);
+  if (!pageText.trim()) return;
+
   stopStory();
 
-  const speech = new SpeechSynthesisUtterance(text);
+  const speech = new SpeechSynthesisUtterance(pageText);
   currentSpeechUtterance = speech;
   speech.volume = Number(document.getElementById("storyVolume").value);
 
@@ -1046,14 +1059,13 @@ function listenStory() {
   );
 
   speech.onboundary = function(event) {
-    // بعض المتصفحات لا تضع event.name="word" رغم إرسال حدث حدود الكلمة.
     if (event.name && event.name !== "word") return;
 
-    const position = Number(event.charIndex);
-    const spans = document.querySelectorAll("#story .word");
+    // charIndex يبدأ من أول نص الصفحة، لذلك نعيده إلى موضعه في القصة كاملة.
+    const position = pageStart + Number(event.charIndex);
     let currentWord = null;
 
-    for (const span of spans) {
+    for (const span of pageWords) {
       const start = Number(span.dataset.start);
       const end = Number(span.dataset.end);
       if (position >= start && position < end) {
@@ -1067,8 +1079,6 @@ function listenStory() {
       span => span.classList.remove("active-word")
     );
 
-    const pageIndex = Number(currentWord.dataset.page || 0);
-    if (pageIndex !== currentStoryPage) setStoryPage(pageIndex);
     currentWord.classList.add("active-word");
 
     const word = currentWord.dataset.word.toLowerCase();
@@ -1080,9 +1090,7 @@ function listenStory() {
   };
 
   speech.onend = function() {
-    document.querySelectorAll("#story .word").forEach(
-      span => span.classList.remove("active-word")
-    );
+    pageWords.forEach(span => span.classList.remove("active-word"));
   };
 
   speechSynthesis.speak(speech);
