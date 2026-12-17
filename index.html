@@ -1003,34 +1003,54 @@ async function prepareImageForOcr(file) {
 function cleanOcrEdges(text) {
   let lines = String(text || "").split(/\r?\n/).map(line => line.trim());
 
-  // Remove obvious OCR debris only at the outer edges; never alter the main text.
-  function looksLikeEdgeNoise(line) {
-    const words = line.match(/[A-Za-z][A-Za-z'-]*/g) || [];
-    const shortWords = words.filter(word => word.length <= 3).length;
-    const suspiciousMarks = (line.match(/[|()[\]{}<>]/g) || []).length;
-    return words.length >= 3 &&
-      shortWords / words.length >= 0.5 &&
-      suspiciousMarks >= 1;
-  }
+  const hasLetters = value => /[A-Za-z]/.test(value);
+  const isLikelyNoise = value => {
+    const words = value.match(/[A-Za-z][A-Za-z'-]*/g) || [];
+    const shortWords = words.filter(word => word.length <= 4).length;
+    const marks = (value.match(/[|()[\]{}<>]/g) || []).length;
+    const digits = (value.match(/\d/g) || []).length;
+    return words.length >= 2 &&
+      shortWords / words.length >= 0.65 &&
+      (marks > 0 || digits > 0);
+  };
 
   while (lines.length && !lines[0]) lines.shift();
   while (lines.length && !lines[lines.length - 1]) lines.pop();
 
-  if (lines.length && looksLikeEdgeNoise(lines[0])) {
-    // OCR sometimes puts decorative marks before a title on the same line.
-    const separator = lines[0].lastIndexOf("|");
-    if (separator >= 0 && lines[0].slice(separator + 1).trim()) {
-      lines[0] = lines[0].slice(separator + 1).trim();
-    } else {
+  if (lines.length) {
+    const first = lines[0];
+    const pipe = first.indexOf("|");
+    if (pipe >= 0 && pipe < 90 && isLikelyNoise(first.slice(0, pipe))) {
+      const afterPipe = first.slice(pipe + 1).trim();
+      lines[0] = afterPipe;
+      if (!afterPipe) lines.shift();
+    } else if (isLikelyNoise(first) && !/[.!?]/.test(first)) {
       lines.shift();
     }
   }
 
-  if (lines.length && looksLikeEdgeNoise(lines[lines.length - 1])) {
-    lines.pop();
+  if (lines.length) {
+    const lastIndex = lines.length - 1;
+    const last = lines[lastIndex];
+    if (isLikelyNoise(last)) {
+      lines.pop();
+    } else {
+      // If OCR joins everything into one line, remove only a suspicious tail
+      // that follows the final sentence-ending punctuation.
+      const endings = [...last.matchAll(/[.!?]["')\]]*(?=\s|$)/g)];
+      const finalEnding = endings[endings.length - 1];
+      if (finalEnding) {
+        const tailStart = finalEnding.index + finalEnding[0].length;
+        const tail = last.slice(tailStart).trim();
+        if (tail && isLikelyNoise(tail)) {
+          lines[lastIndex] = last.slice(0, tailStart).trim();
+        }
+      }
+    }
   }
 
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return lines.filter((line, index) => line || (index > 0 && lines[index - 1]))
+    .join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 document.getElementById("scanPageInput").addEventListener("change", async event => {
