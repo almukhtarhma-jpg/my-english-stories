@@ -428,13 +428,6 @@ footer {
       <button class="audio-control audio-stop" type="button" onclick="stopStory()" title="Stop" aria-label="Stop">■</button>
       <label class="audio-volume" for="storyVolume">Volume</label>
       <input id="storyVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
-      <label for="speed" class="audio-label">Speed</label>
-      <select id="speed" class="audio-select">
-        <option value="0.7">70%</option>
-        <option value="0.85" selected>85%</option>
-        <option value="1">100%</option>
-        <option value="1.15">115%</option>
-      </select>
       <label for="voiceSelect" class="audio-label">Voice</label>
       <select id="voiceSelect" class="audio-select audio-voice">
         <option>Loading voices...</option>
@@ -577,7 +570,7 @@ function speakWord(word) {
     speech.lang = "en-US";
   }
 
-  speech.rate = Number(document.getElementById("speed").value);
+  speech.rate = 0.85;
   speechSynthesis.speak(speech);
 }
 
@@ -1074,9 +1067,7 @@ function listenStory() {
     speech.lang = "en-US";
   }
 
-  speech.rate = Number(
-    document.getElementById("speed").value
-  );
+  speech.rate = 0.85;
 
   let receivedNativeBoundary = false;
   let fallbackTimer = null;
@@ -1099,7 +1090,7 @@ function listenStory() {
   function runFallbackHighlight() {
     if (fallbackStarted || receivedNativeBoundary) return;
     fallbackStarted = true;
-    const rate = Math.max(0.5, Number(document.getElementById("speed").value) || 1);
+    const rate = 0.85;
 
     function step() {
       if (receivedNativeBoundary || !speechSynthesis.speaking || speechSynthesis.paused) return;
