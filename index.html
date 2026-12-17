@@ -968,6 +968,66 @@ function loadOcrEngine() {
   return ocrScriptPromise;
 }
 
+// Enlarge and clean photographed pages before OCR, especially small ebook screenshots.
+async function prepareImageForOcr(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(4.5, Math.max(1, 1500 / bitmap.width));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+
+  // Convert to grayscale and use an automatic Otsu threshold to separate
+  // dark letters from the page background without relying on fixed lighting.
+  const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+  const pixels = imageData.data;
+  const histogram = new Array(256).fill(0);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const gray = Math.round(0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]);
+    pixels[i] = pixels[i + 1] = pixels[i + 2] = gray;
+    histogram[gray]++;
+  }
+
+  const total = pixels.length / 4;
+  let sum = 0;
+  for (let i = 0; i < 256; i++) sum += i * histogram[i];
+  let sumBackground = 0;
+  let weightBackground = 0;
+  let bestVariance = 0;
+  let threshold = 175;
+  for (let i = 0; i < 256; i++) {
+    weightBackground += histogram[i];
+    if (!weightBackground) continue;
+    const weightForeground = total - weightBackground;
+    if (!weightForeground) break;
+    sumBackground += i * histogram[i];
+    const meanBackground = sumBackground / weightBackground;
+    const meanForeground = (sum - sumBackground) / weightForeground;
+    const variance = weightBackground * weightForeground * Math.pow(meanBackground - meanForeground, 2);
+    if (variance > bestVariance) {
+      bestVariance = variance;
+      threshold = i;
+    }
+  }
+
+  for (let i = 0; i < pixels.length; i += 4) {
+    const value = pixels[i] < threshold ? 0 : 255;
+    pixels[i] = pixels[i + 1] = pixels[i + 2] = value;
+    pixels[i + 3] = 255;
+  }
+  context.putImageData(imageData, 0, 0);
+
+  return await new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Could not prepare image")), "image/png");
+  });
+}
+
 document.getElementById("scanPageInput").addEventListener("change", async event => {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
@@ -981,17 +1041,27 @@ document.getElementById("scanPageInput").addEventListener("change", async event 
   }
 
   if (scanButton) scanButton.disabled = true;
-  status.textContent = "جاري تجهيز الكاميرا وقراءة النص... قد يستغرق ذلك بعض الوقت في أول مرة.";
+  status.textContent = "جاري تحسين وضوح الصورة ثم قراءة النص الإنجليزي... قد يستغرق ذلك بعض الوقت.";
 
   let worker;
   try {
     const Tesseract = await loadOcrEngine();
+    const preparedImage = await prepareImageForOcr(file);
     worker = await Tesseract.createWorker("eng");
-    const result = await worker.recognize(file);
-    const recognizedText = (result.data.text || "").trim();
+    await worker.setParameters({
+      tessedit_pageseg_mode: "6",
+      preserve_interword_spaces: "1",
+      user_defined_dpi: "300"
+    });
+    const result = await worker.recognize(preparedImage);
+    const recognizedText = (result.data.text || "")
+      .replace(/[ \\t]+/g, " ")
+      .replace(/ *\\n */g, "\\n")
+      .replace(/\\n{3,}/g, "\\n\\n")
+      .trim();
 
     if (!recognizedText) {
-      status.textContent = "لم أتمكن من قراءة النص. جرّبي تصوير الصفحة بإضاءة أفضل وبشكل مستقيم.";
+      status.textContent = "لم أتمكن من قراءة النص. جرّبي صورة أوضح وبإضاءة جيدة.";
       return;
     }
 
@@ -1001,7 +1071,7 @@ document.getElementById("scanPageInput").addEventListener("change", async event 
       ? existingText + "\\n\\n" + recognizedText
       : recognizedText;
     showStory();
-    status.textContent = "تم استخراج النص بنجاح. يمكنك مراجعته وتعديله في مربع القصة.";
+    status.textContent = "تم استخراج النص. راجعيه في مربع القصة وصححي أي كلمة غير واضحة قبل القراءة.";
   } catch (error) {
     console.error("Page scan error:", error);
     status.textContent = "تعذّر استخراج النص. تحققي من اتصال الإنترنت وحاولي مرة أخرى.";
