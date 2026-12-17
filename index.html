@@ -132,6 +132,7 @@ button:hover { background: #174d36; }
   min-height: 320px;
   box-shadow: 0 5px 18px rgba(76, 57, 31, 0.13), 0 1px 3px rgba(76, 57, 31, 0.08);
   overflow-wrap: break-word;
+  position: relative;
 }
 
 #story .sentence-translation {
@@ -508,13 +509,14 @@ async function translateSelectedSentence() {
   const result = document.createElement("div");
   result.className = "sentence-translation";
   result.dataset.source = sentence;
-  result.style.cssText = "display:block;direction:rtl;text-align:right;color:#47745a;font-family:Arial,sans-serif;font-size:16px;background:transparent;padding:0;margin:2px 0 5px;border:0;border-radius:0;box-shadow:none;line-height:1.7;";
+  result.style.cssText = "position:absolute;z-index:5;display:block;direction:rtl;text-align:right;color:#47745a;font-family:Arial,sans-serif;font-size:16px;background:transparent;padding:0;margin:0;border:0;border-radius:0;box-shadow:none;line-height:1.7;max-width:75%;width:max-content;transform:translateY(-100%);pointer-events:none;";
   result.textContent = "جارٍ الترجمة...";
-  if (startWord && storyArea.contains(startWord)) {
-    startWord.insertAdjacentElement("beforebegin", result);
-  } else {
-    storyArea.insertBefore(result, storyArea.firstChild);
-  }
+  // ضع الترجمة كطبقة عائمة فوق بداية الجملة دون إدخال سطر جديد في النص.
+  const selectedRect = range.getBoundingClientRect();
+  const storyRect = storyArea.getBoundingClientRect();
+  result.style.top = (selectedRect.top - storyRect.top + storyArea.scrollTop - 5) + "px";
+  result.style.left = Math.max(0, selectedRect.left - storyRect.left + storyArea.scrollLeft) + "px";
+  storyArea.appendChild(result);
 
   try {
     const translated = await getArabicTranslation(sentence);
