@@ -509,14 +509,28 @@ async function translateSelectedSentence() {
   const result = document.createElement("div");
   result.className = "sentence-translation";
   result.dataset.source = sentence;
-  result.style.cssText = "position:absolute;z-index:5;display:block;direction:rtl;text-align:right;color:#47745a;font-family:Arial,sans-serif;font-size:16px;background:transparent;padding:0;margin:0;border:0;border-radius:0;box-shadow:none;line-height:1.7;max-width:75%;width:max-content;transform:translateY(-100%);pointer-events:none;";
+  result.style.cssText = "position:absolute;z-index:20;display:block;direction:rtl;text-align:right;color:#183d2d;font-family:Arial,sans-serif;font-size:17px;font-weight:600;background:#fffdf7;padding:9px 13px;margin:0;border:1px solid #9bb9a5;border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,.22);line-height:1.8;max-width:90%;width:max-content;white-space:normal;overflow-wrap:anywhere;pointer-events:none;";
   result.textContent = "جارٍ الترجمة...";
-  // ضع الترجمة كطبقة عائمة فوق بداية الجملة دون إدخال سطر جديد في النص.
+  // اعرض الترجمة في فقاعة واضحة قرب الجملة المحددة دون تحريك نص القصة.
   const selectedRect = range.getBoundingClientRect();
   const storyRect = storyArea.getBoundingClientRect();
-  result.style.top = (selectedRect.top - storyRect.top + storyArea.scrollTop - 5) + "px";
-  result.style.left = Math.max(0, selectedRect.left - storyRect.left + storyArea.scrollLeft) + "px";
+  const relativeTop = selectedRect.top - storyRect.top + storyArea.scrollTop;
+  const relativeLeft = selectedRect.left - storyRect.left + storyArea.scrollLeft;
+  result.style.top = Math.max(4, relativeTop - 12) + "px";
+  result.style.left = Math.max(8, Math.min(relativeLeft, storyArea.clientWidth - 300)) + "px";
+  result.style.transform = "translateY(-100%)";
   storyArea.appendChild(result);
+  requestAnimationFrame(() => {
+    const bubble = result.getBoundingClientRect();
+    const area = storyArea.getBoundingClientRect();
+    const topInArea = bubble.top - area.top + storyArea.scrollTop;
+    if (topInArea < 4) {
+      result.style.top = (selectedRect.bottom - storyRect.top + storyArea.scrollTop + 8) + "px";
+      result.style.transform = "none";
+    }
+    const maxLeft = Math.max(8, storyArea.clientWidth - result.offsetWidth - 8);
+    result.style.left = Math.max(8, Math.min(relativeLeft, maxLeft)) + "px";
+  });
 
   try {
     const translated = await getArabicTranslation(sentence);
