@@ -364,11 +364,18 @@ function speakWord(word) {
   speechSynthesis.speak(speech);
 }
 
+let wordTranslationHideTimer = null;
+
+function hideWordTranslation() {
+  document.querySelectorAll("#story .word-translation").forEach(item => item.remove());
+}
+
 function showWordTranslation(word, meaning, loading = false, wordElement = null) {
   const storyArea = document.getElementById("story");
   if (!storyArea || !wordElement || !wordElement.isConnected) return;
 
-  // احذف الفقاعة السابقة حتى تظهر ترجمة الكلمة الحالية فقط.
+  // ألغِ مؤقت الإخفاء واحذف الفقاعة السابقة.
+  clearTimeout(wordTranslationHideTimer);
   storyArea.querySelectorAll(".word-translation").forEach(item => item.remove());
 
   const box = document.createElement("div");
@@ -391,6 +398,10 @@ function showWordTranslation(word, meaning, loading = false, wordElement = null)
   listen.onclick = () => speakWord(word);
 
   box.append(english, arabic, listen);
+  box.addEventListener("mouseenter", () => clearTimeout(wordTranslationHideTimer));
+  box.addEventListener("mouseleave", () => {
+    wordTranslationHideTimer = setTimeout(hideWordTranslation, 180);
+  });
   storyArea.appendChild(box);
 
   // ضع الفقاعة فوق الكلمة دون إضافة سطر أو تغيير تنسيق القصة.
@@ -670,6 +681,13 @@ function showStory() {
     span.title = "اضغطي لإضافة ترجمة";
 
     span.onclick = () => addTranslation(clean, span);
+    span.addEventListener("mouseenter", () => clearTimeout(wordTranslationHideTimer));
+    span.addEventListener("mouseleave", () => {
+      wordTranslationHideTimer = setTimeout(() => {
+        const popup = document.querySelector("#story .word-translation");
+        if (!popup || !popup.matches(":hover")) hideWordTranslation();
+      }, 350);
+    });
 
     area.appendChild(span);
   });
