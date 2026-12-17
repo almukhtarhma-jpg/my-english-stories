@@ -1108,9 +1108,12 @@ function listenStory() {
       const span = pageWords[fallbackIndex++];
       highlightWord(span);
 
-      // Approximate word timing for voices/browsers that do not emit boundary events.
-      const length = (span.dataset.word || "").length;
-      const delay = Math.max(180, Math.min(700, (length * 75 + 120) / rate));
+      // Include punctuation pauses to reduce timing drift for voices without boundary events.
+      const raw = span.textContent || "";
+      const clean = span.dataset.word || raw;
+      const punctuation = /[.!?]["')\]]*$/.test(raw) ? 520
+        : /[,;:]["')\]]*$/.test(raw) ? 260 : 0;
+      const delay = Math.max(190, Math.min(850, (clean.length * 82 + 115) / rate + punctuation));
       fallbackTimer = setTimeout(step, delay);
     }
     step();
@@ -1119,41 +1122,41 @@ function listenStory() {
   speech.onboundary = function(event) {
     const charIndex = Number(event.charIndex);
     if (!Number.isFinite(charIndex)) return;
-    // Some voices report sentence boundaries too; map any valid character offset.
-    const position = pageStart + charIndex;
-    let currentWord = null;
 
-    for (const span of pageWords) {
+    const position = pageStart + charIndex;
+    let matchedIndex = -1;
+
+    for (let i = 0; i < pageWords.length; i++) {
+      const span = pageWords[i];
       const start = Number(span.dataset.start);
       const end = Number(span.dataset.end);
       if (position >= start && position < end) {
-        currentWord = span;
+        matchedIndex = i;
         break;
       }
     }
-    if (!currentWord) return;
+    if (matchedIndex < 0) return;
 
+    // A native word boundary is more accurate than estimated timing.
+    if (event.name && event.name !== "word") return;
     receivedNativeBoundary = true;
     if (fallbackTimer) clearTimeout(fallbackTimer);
-    highlightWord(currentWord);
+    highlightWord(pageWords[matchedIndex]);
   };
 
-  // If this voice provides no word-boundary events, use estimated timing instead.
-  const fallbackStartTimer = setTimeout(() => {
-    if (!receivedNativeBoundary) runFallbackHighlight();
-  }, 1100);
+  // Start the estimate with the voice itself, not after an arbitrary delay.
+  speech.onstart = function() {
+    runFallbackHighlight();
+  };
 
   speech.onend = function() {
-    clearTimeout(fallbackStartTimer);
     if (fallbackTimer) clearTimeout(fallbackTimer);
     pageWords.forEach(span => span.classList.remove("active-word"));
   };
 
   speech.onerror = function() {
-    clearTimeout(fallbackStartTimer);
     if (fallbackTimer) clearTimeout(fallbackTimer);
   };
-
   speechSynthesis.speak(speech);
 }
 
