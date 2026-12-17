@@ -114,8 +114,33 @@ button:hover { background: #174d36; }
 #story {
   direction: ltr;
   text-align: left;
-  font-size: 20px;
-  line-height: 2;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  line-height: 2.05;
+  color: #382f25;
+  background: #fffaf0;
+  border: 1px solid #e6d9bf;
+  border-radius: 5px;
+  padding: 38px 42px;
+  margin: 18px auto;
+  max-width: 780px;
+  min-height: 320px;
+  box-shadow: 0 5px 18px rgba(76, 57, 31, 0.13), 0 1px 3px rgba(76, 57, 31, 0.08);
+  overflow-wrap: break-word;
+}
+
+#story .sentence-translation {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+}
+
+@media (max-width: 600px) {
+  #story {
+    font-size: 18px;
+    line-height: 1.95;
+    padding: 24px 19px;
+    margin: 12px auto;
+  }
 }
 
 .word {
