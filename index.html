@@ -1003,54 +1003,53 @@ async function prepareImageForOcr(file) {
 function cleanOcrEdges(text) {
   let lines = String(text || "").split(/\r?\n/).map(line => line.trim());
 
-  const hasLetters = value => /[A-Za-z]/.test(value);
-  const isLikelyNoise = value => {
-    const words = value.match(/[A-Za-z][A-Za-z'-]*/g) || [];
-    const shortWords = words.filter(word => word.length <= 4).length;
-    const marks = (value.match(/[|()[\]{}<>]/g) || []).length;
-    const digits = (value.match(/\d/g) || []).length;
-    return words.length >= 2 &&
-      shortWords / words.length >= 0.65 &&
-      (marks > 0 || digits > 0);
+  const wordsOf = value => value.match(/[A-Za-z][A-Za-z'-]*/g) || [];
+  const isShortFragment = value => {
+    const words = wordsOf(value);
+    return words.length > 0 && words.length <= 4 &&
+      words.every(word => word.length <= 4) &&
+      !/[.!?]/.test(value);
   };
 
   while (lines.length && !lines[0]) lines.shift();
   while (lines.length && !lines[lines.length - 1]) lines.pop();
 
-  if (lines.length) {
+  // Remove a short OCR header fragment before a proper title or paragraph.
+  if (lines.length > 1) {
     const first = lines[0];
-    const pipe = first.indexOf("|");
-    if (pipe >= 0 && pipe < 90 && isLikelyNoise(first.slice(0, pipe))) {
-      const afterPipe = first.slice(pipe + 1).trim();
-      lines[0] = afterPipe;
-      if (!afterPipe) lines.shift();
-    } else if (isLikelyNoise(first) && !/[.!?]/.test(first)) {
+    const hasOcrMarks = /[|()[\]{}<>\d]/.test(first);
+    const nextLooksLikeText = wordsOf(lines[1]).length >= 2;
+    if (isShortFragment(first) && (hasOcrMarks || nextLooksLikeText)) {
       lines.shift();
     }
   }
 
+  // Remove a short OCR footer fragment after a complete sentence.
+  if (lines.length > 1) {
+    const lastIndex = lines.length - 1;
+    const previous = lines[lastIndex - 1];
+    const last = lines[lastIndex];
+    if (isShortFragment(last) && /[.!?]["')\]]*$/.test(previous)) {
+      lines.pop();
+    }
+  }
+
+  // Also clean obvious noise appended to the end of the final line.
   if (lines.length) {
     const lastIndex = lines.length - 1;
     const last = lines[lastIndex];
-    if (isLikelyNoise(last)) {
-      lines.pop();
-    } else {
-      // If OCR joins everything into one line, remove only a suspicious tail
-      // that follows the final sentence-ending punctuation.
-      const endings = [...last.matchAll(/[.!?]["')\]]*(?=\s|$)/g)];
-      const finalEnding = endings[endings.length - 1];
-      if (finalEnding) {
-        const tailStart = finalEnding.index + finalEnding[0].length;
-        const tail = last.slice(tailStart).trim();
-        if (tail && isLikelyNoise(tail)) {
-          lines[lastIndex] = last.slice(0, tailStart).trim();
-        }
+    const endings = [...last.matchAll(/[.!?]["')\]]*(?=\s|$)/g)];
+    const ending = endings[endings.length - 1];
+    if (ending) {
+      const tailStart = ending.index + ending[0].length;
+      const tail = last.slice(tailStart).trim();
+      if (tail && isShortFragment(tail)) {
+        lines[lastIndex] = last.slice(0, tailStart).trim();
       }
     }
   }
 
-  return lines.filter((line, index) => line || (index > 0 && lines[index - 1]))
-    .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return lines.filter(Boolean).join("\n").trim();
 }
 
 document.getElementById("scanPageInput").addEventListener("change", async event => {
