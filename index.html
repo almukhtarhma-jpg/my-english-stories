@@ -300,7 +300,7 @@ section.reader-section .controls .theme-button { min-width:0 !important; min-hei
   box-shadow: none;
   text-decoration: none;
 }
-.word:hover, .word.active-word {
+.word:hover {
   background: transparent;
   outline: none;
   text-decoration: underline;
@@ -308,6 +308,15 @@ section.reader-section .controls .theme-button { min-width:0 !important; min-hei
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
+.word.active-word {
+  background: #ffe58a !important;
+  color: #242018 !important;
+  border-radius: 3px;
+  outline: 1px solid rgba(190,145,35,.45);
+  text-decoration: none;
+}
+#story.theme-dark .word.active-word { background:#80651f !important; color:#fff8df !important; outline-color:#c5a54c; }
+#story.theme-medium .word.active-word { background:#f3d77e !important; color:#29251b !important; }
 .inline-meaning {
   display: block;
   color: #47745a;
@@ -1037,44 +1046,37 @@ function listenStory() {
   );
 
   speech.onboundary = function(event) {
-    if (event.name !== "word") return;
+    // بعض المتصفحات لا تضع event.name="word" رغم إرسال حدث حدود الكلمة.
+    if (event.name && event.name !== "word") return;
 
-    const position = event.charIndex;
-
+    const position = Number(event.charIndex);
     const spans = document.querySelectorAll("#story .word");
-
     let currentWord = null;
 
     for (const span of spans) {
       const start = Number(span.dataset.start);
       const end = Number(span.dataset.end);
-
       if (position >= start && position < end) {
         currentWord = span;
         break;
       }
     }
-
     if (!currentWord) return;
 
-    document.querySelectorAll("#story .word").forEach(
+    document.querySelectorAll("#story .word.active-word").forEach(
       span => span.classList.remove("active-word")
     );
-
-    currentWord.classList.add("active-word");
 
     const pageIndex = Number(currentWord.dataset.page || 0);
     if (pageIndex !== currentStoryPage) setStoryPage(pageIndex);
     currentWord.classList.add("active-word");
 
     const word = currentWord.dataset.word.toLowerCase();
-
-    const saved = savedWords.find(
-      item => item.word.toLowerCase() === word
-    );
-
-    document.getElementById("liveTranslation").textContent =
-      saved ? saved.meaning : "لا توجد ترجمة محفوظة لهذه الكلمة";
+    const saved = savedWords.find(item => item.word.toLowerCase() === word);
+    const translationBox = document.getElementById("liveTranslation");
+    if (translationBox) {
+      translationBox.textContent = saved ? saved.meaning : "";
+    }
   };
 
   speech.onend = function() {
