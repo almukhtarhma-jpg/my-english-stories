@@ -1000,6 +1000,39 @@ async function prepareImageForOcr(file) {
   });
 }
 
+function cleanOcrEdges(text) {
+  let lines = String(text || "").split(/\r?\n/).map(line => line.trim());
+
+  // Remove obvious OCR debris only at the outer edges; never alter the main text.
+  function looksLikeEdgeNoise(line) {
+    const words = line.match(/[A-Za-z][A-Za-z'-]*/g) || [];
+    const shortWords = words.filter(word => word.length <= 3).length;
+    const suspiciousMarks = (line.match(/[|()[\]{}<>]/g) || []).length;
+    return words.length >= 3 &&
+      shortWords / words.length >= 0.5 &&
+      suspiciousMarks >= 1;
+  }
+
+  while (lines.length && !lines[0]) lines.shift();
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+
+  if (lines.length && looksLikeEdgeNoise(lines[0])) {
+    // OCR sometimes puts decorative marks before a title on the same line.
+    const separator = lines[0].lastIndexOf("|");
+    if (separator >= 0 && lines[0].slice(separator + 1).trim()) {
+      lines[0] = lines[0].slice(separator + 1).trim();
+    } else {
+      lines.shift();
+    }
+  }
+
+  if (lines.length && looksLikeEdgeNoise(lines[lines.length - 1])) {
+    lines.pop();
+  }
+
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 document.getElementById("scanPageInput").addEventListener("change", async event => {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
@@ -1061,7 +1094,7 @@ document.getElementById("scanPageInput").addEventListener("change", async event 
     }
 
     candidates.sort((a, b) => b.score - a.score);
-    const recognizedText = candidates[0]?.text || "";
+    const recognizedText = cleanOcrEdges(candidates[0]?.text || "");
 
     if (!recognizedText) {
       status.textContent = "لم أتمكن من قراءة النص. جرّبي صورة أوضح وبإضاءة جيدة.";
@@ -1074,7 +1107,7 @@ document.getElementById("scanPageInput").addEventListener("change", async event 
       ? existingText + "\n\n" + recognizedText
       : recognizedText;
     showStory();
-    status.textContent = "تمت مقارنة عدة قراءات واختيار الأفضل. راجعي الكلمات في مربع القصة وصححي ما يحتاج إلى تصحيح.";
+    status.textContent = "تمت مقارنة عدة قراءات وتنظيف الرموز العشوائية من أطراف النص. راجعي النص وصححي ما يحتاج إلى تصحيح.";
   } catch (error) {
     console.error("Page scan error:", error);
     status.textContent = "تعذّر استخراج النص. تحققي من اتصال الإنترنت وحاولي مرة أخرى.";
