@@ -412,6 +412,25 @@ footer {
   </section>
 
   <section class="card reader-section">
+    <div class="audio-toolbar" aria-label="Audio controls">
+      <button class="audio-play" type="button" onclick="listenStory()">▶ Play</button>
+      <button class="audio-control" type="button" onclick="pauseStory()" title="Pause" aria-label="Pause">Ⅱ</button>
+      <button class="audio-control" type="button" onclick="resumeStory()" title="Resume" aria-label="Resume">▶</button>
+      <button class="audio-control audio-stop" type="button" onclick="stopStory()" title="Stop" aria-label="Stop">■</button>
+      <label class="audio-volume" for="storyVolume">Volume</label>
+      <input id="storyVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+      <label for="speed" class="audio-label">Speed</label>
+      <select id="speed" class="audio-select">
+        <option value="0.7">70%</option>
+        <option value="0.85" selected>85%</option>
+        <option value="1">100%</option>
+        <option value="1.15">115%</option>
+      </select>
+      <label for="voiceSelect" class="audio-label">Voice</label>
+      <select id="voiceSelect" class="audio-select audio-voice">
+        <option>Loading voices...</option>
+      </select>
+    </div>
     <h2>📘 Read the Story</h2>
     <div class="audio-toolbar" aria-label="Audio controls">
       <button class="audio-play" type="button" onclick="listenStory()">▶ Play</button>
