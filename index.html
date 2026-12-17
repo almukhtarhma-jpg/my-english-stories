@@ -255,10 +255,6 @@ footer {
       ستظهر جميع الكلمات في نهاية القصة.
     </p>
  <div id="story">Your story will appear here...</div>
- <div class="controls" style="margin-top:12px;">
-   <button class="blue" type="button" onclick="translateSelectedSentence()">🌍 ترجم الجملة المحددة</button>
- </div>
-
 <div id="liveTranslation" class="translation-box">
   <p>ستظهر هنا ترجمة الكلمة أثناء القراءة</p>
 </div>
@@ -494,49 +490,64 @@ async function translateSelectedSentence() {
   const sentence = selection ? selection.toString().trim() : "";
   const storyArea = document.getElementById("story");
 
-  if (!sentence || !selection.rangeCount ||
-      !storyArea.contains(selection.getRangeAt(0).commonAncestorContainer)) {
-    alert("ظلّلي الجملة الإنجليزية داخل القصة أولاً، ثم اضغطي زر ترجمة الجملة.");
-    return;
-  }
+  // لا تترجم كلمة منفردة؛ هذه الميزة مخصصة للجمل المحددة.
+  if (!sentence || !/\\s/.test(sentence) || !selection.rangeCount ||
+      !storyArea.contains(selection.getRangeAt(0).commonAncestorContainer)) return;
 
   const range = selection.getRangeAt(0).cloneRange();
-  let endNode = range.endContainer.nodeType === Node.ELEMENT_NODE
-    ? range.endContainer
-    : range.endContainer.parentElement;
-  let endWord = endNode && endNode.closest ? endNode.closest(".word") : null;
+  let startNode = range.startContainer.nodeType === Node.ELEMENT_NODE
+    ? range.startContainer
+    : range.startContainer.parentElement;
+  let startWord = startNode && startNode.closest ? startNode.closest(".word") : null;
+
+  // احذف ترجمة سابقة لنفس النص حتى لا تتكرر.
+  storyArea.querySelectorAll(".sentence-translation").forEach(item => {
+    if (item.dataset.source === sentence) item.remove();
+  });
 
   const result = document.createElement("div");
   result.className = "sentence-translation";
-  result.style.cssText = "display:block;direction:rtl;text-align:right;color:#47745a;background:transparent;padding:0;margin:3px 0 8px;border:0;border-radius:0;box-shadow:none;line-height:1.8;";
-  result.textContent = "جاري ترجمة الجملة...";
-  if (endWord && storyArea.contains(endWord)) {
-    endWord.insertAdjacentElement("afterend", result);
+  result.dataset.source = sentence;
+  result.style.cssText = "display:block;direction:rtl;text-align:right;color:#47745a;font-family:Arial,sans-serif;font-size:16px;background:transparent;padding:0;margin:2px 0 5px;border:0;border-radius:0;box-shadow:none;line-height:1.7;";
+  result.textContent = "جارٍ الترجمة...";
+  if (startWord && storyArea.contains(startWord)) {
+    startWord.insertAdjacentElement("beforebegin", result);
   } else {
-    storyArea.appendChild(result);
+    storyArea.insertBefore(result, storyArea.firstChild);
   }
 
   try {
-    // استخدم نفس نظام الترجمة الاحتياطي: MyMemory ثم Google عند تعذر الأولى.
     const translated = await getArabicTranslation(sentence);
     if (!translated) throw new Error("No translation returned");
-
-    result.replaceChildren();
-    const label = document.createElement("strong");
-    label.textContent = "ترجمة الجملة: ";
-    const translationText = document.createElement("span");
-    translationText.textContent = translated;
-    const listen = document.createElement("button");
-    listen.type = "button";
-    listen.className = "blue";
-    listen.style.marginInlineStart = "8px";
-    listen.textContent = "🔊 استمع للجملة الإنجليزية";
-    listen.onclick = () => speakWord(sentence);
-    result.append(label, translationText, document.createElement("br"), listen);
+    result.textContent = translated;
   } catch (error) {
-    result.textContent = "تعذرت ترجمة الجملة الآن. قد يكون حد الترجمة المجاني قد انتهى؛ حاولي لاحقاً.";
+    result.textContent = "تعذرت الترجمة الآن. حاولي تحديد الجملة مرة أخرى لاحقاً.";
   }
 }
+
+// ترجم تلقائياً عند تحديد جملة داخل القصة، دون الحاجة إلى زر.
+(function enableSentenceSelectionTranslation() {
+  const storyArea = document.getElementById("story");
+  if (!storyArea) return;
+  let lastSelection = "";
+  let selectionTimer;
+  const handleSelection = () => {
+    clearTimeout(selectionTimer);
+    selectionTimer = setTimeout(() => {
+      const current = window.getSelection();
+      const selectedText = current ? current.toString().trim() : "";
+      if (selectedText && selectedText !== lastSelection &&
+          /\\s/.test(selectedText) && current.rangeCount &&
+          storyArea.contains(current.getRangeAt(0).commonAncestorContainer)) {
+        lastSelection = selectedText;
+        translateSelectedSentence();
+      }
+    }, 250);
+  };
+  storyArea.addEventListener("mouseup", handleSelection);
+  storyArea.addEventListener("touchend", handleSelection);
+  storyArea.addEventListener("keyup", handleSelection);
+})(); 
 
 function saveStory() {
   const text = document.getElementById("storyInput").value.trim();
