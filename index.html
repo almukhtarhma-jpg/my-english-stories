@@ -501,10 +501,8 @@ async function translateSelectedSentence() {
     : range.startContainer.parentElement;
   let startWord = startNode && startNode.closest ? startNode.closest(".word") : null;
 
-  // احذف ترجمة سابقة لنفس النص حتى لا تتكرر.
-  storyArea.querySelectorAll(".sentence-translation").forEach(item => {
-    if (item.dataset.source === sentence) item.remove();
-  });
+  // اعرض ترجمة واحدة فقط للجملة المحددة حالياً.
+  storyArea.querySelectorAll(".sentence-translation").forEach(item => item.remove());
 
   const result = document.createElement("div");
   result.className = "sentence-translation";
@@ -547,6 +545,25 @@ async function translateSelectedSentence() {
   if (!storyArea) return;
   let lastSelection = "";
   let selectionTimer;
+  let clearTimer;
+  // أخفِ الترجمة عندما يزيل المستخدم التحديد أو ينقر خارج القصة.
+  document.addEventListener("selectionchange", () => {
+    clearTimeout(clearTimer);
+    clearTimer = setTimeout(() => {
+      const current = window.getSelection();
+      const selectedText = current ? current.toString().trim() : "";
+      if (!selectedText) {
+        storyArea.querySelectorAll(".sentence-translation").forEach(item => item.remove());
+        lastSelection = "";
+      }
+    }, 120);
+  });
+  document.addEventListener("pointerdown", event => {
+    if (!storyArea.contains(event.target)) {
+      storyArea.querySelectorAll(".sentence-translation").forEach(item => item.remove());
+      lastSelection = "";
+    }
+  });
   const handleSelection = () => {
     clearTimeout(selectionTimer);
     selectionTimer = setTimeout(() => {
