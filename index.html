@@ -357,9 +357,6 @@ footer {
       <button class="red" onclick="clearDifficultWords()">
         🗑️ مسح الكلمات الصعبة
       </button>
-      <button class="blue" onclick="exportBackup()">⬇️ نسخة احتياطية</button>
-      <button class="blue" onclick="document.getElementById('backupInput').click()">⬆️ استعادة نسخة</button>
-      <input id="backupInput" type="file" accept="application/json,.json" hidden onchange="importBackup(event)">
     </div>
   </section>
 
@@ -687,50 +684,6 @@ let storyFontSize = 21;
 function changeStoryFont(amount) {
   storyFontSize = Math.max(16, Math.min(30, storyFontSize + amount));
   document.getElementById("story").style.fontSize = storyFontSize + "px";
-}
-
-function exportBackup() {
-  const backup = {
-    version: 1,
-    story: localStorage.getItem("mySavedStory") || document.getElementById("storyInput").value || "",
-    vocabulary: savedWords
-  };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "My-English-Stories-Backup.json";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
-
-function importBackup(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const data = JSON.parse(reader.result);
-      if (!data || !Array.isArray(data.vocabulary)) throw new Error("Invalid backup");
-      savedWords = data.vocabulary.filter(item =>
-        item && typeof item.word === "string" && typeof item.meaning === "string"
-      );
-      localStorage.setItem("myVocabulary", JSON.stringify(savedWords));
-      if (typeof data.story === "string") {
-        document.getElementById("storyInput").value = data.story;
-        localStorage.setItem("mySavedStory", data.story);
-        if (data.story.trim()) showStory();
-      }
-      showVocabulary();
-      alert("تمت استعادة القصة والقاموس بنجاح.");
-    } catch (error) {
-      alert("ملف النسخة الاحتياطية غير صالح.");
-    }
-    event.target.value = "";
-  };
-  reader.readAsText(file);
 }
 
 function saveStory() {
