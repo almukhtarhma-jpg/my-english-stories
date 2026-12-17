@@ -439,6 +439,12 @@ footer {
   .controls button { flex: 1 1 auto; padding: 10px 12px; }
   th, td { padding: 9px 6px; font-size: 12px; }
 }
+#scanPageInput { display:none; }
+#scanStatus { min-height: 20px; }
+@media (max-width:640px) {
+  #scanStatus { font-size:12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
@@ -461,9 +467,12 @@ footer {
       placeholder="Paste your English story here..."></textarea>
     <div class="controls">
       <button onclick="showStory()">Show Story</button>
+      <button class="blue" type="button" onclick="document.getElementById('scanPageInput').click()">📷 Scan Page</button>
+      <input id="scanPageInput" type="file" accept="image/*" capture="environment" hidden>
       <button class="blue" onclick="saveStory()">💾 Save Story</button>
       <button class="red" onclick="clearStory()">🗑️ Clear Story</button>
     </div>
+    <p class="small" id="scanStatus" role="status" aria-live="polite">صوّري صفحة واضحة باللغة الإنجليزية لتحويلها إلى نص.</p>
   </section>
 
   <section class="card reader-section">
@@ -940,6 +949,67 @@ document.getElementById("storyInput").addEventListener("paste", () => {
     const pastedText = document.getElementById("storyInput").value.trim();
     if (pastedText) showStory();
   }, 0);
+});
+
+let ocrScriptPromise = null;
+
+function loadOcrEngine() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (ocrScriptPromise) return ocrScriptPromise;
+
+  ocrScriptPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    script.async = true;
+    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR library unavailable"));
+    script.onerror = () => reject(new Error("Could not load OCR library"));
+    document.head.appendChild(script);
+  });
+  return ocrScriptPromise;
+}
+
+document.getElementById("scanPageInput").addEventListener("change", async event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const status = document.getElementById("scanStatus");
+  const scanButton = document.querySelector('button[onclick*="scanPageInput"]');
+  if (!file.type.startsWith("image/")) {
+    status.textContent = "يرجى اختيار صورة للصفحة.";
+    event.target.value = "";
+    return;
+  }
+
+  if (scanButton) scanButton.disabled = true;
+  status.textContent = "جاري تجهيز الكاميرا وقراءة النص... قد يستغرق ذلك بعض الوقت في أول مرة.";
+
+  let worker;
+  try {
+    const Tesseract = await loadOcrEngine();
+    worker = await Tesseract.createWorker("eng");
+    const result = await worker.recognize(file);
+    const recognizedText = (result.data.text || "").trim();
+
+    if (!recognizedText) {
+      status.textContent = "لم أتمكن من قراءة النص. جرّبي تصوير الصفحة بإضاءة أفضل وبشكل مستقيم.";
+      return;
+    }
+
+    const input = document.getElementById("storyInput");
+    const existingText = input.value.trim();
+    input.value = existingText
+      ? existingText + "\\n\\n" + recognizedText
+      : recognizedText;
+    showStory();
+    status.textContent = "تم استخراج النص بنجاح. يمكنك مراجعته وتعديله في مربع القصة.";
+  } catch (error) {
+    console.error("Page scan error:", error);
+    status.textContent = "تعذّر استخراج النص. تحققي من اتصال الإنترنت وحاولي مرة أخرى.";
+  } finally {
+    if (worker) await worker.terminate();
+    if (scanButton) scanButton.disabled = false;
+    event.target.value = "";
+  }
 });
 
 function saveStory() {
