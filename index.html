@@ -509,14 +509,20 @@ function loadVoices() {
     const name = voice.name.toLowerCase();
     let score = 0;
     if (/natural|online/.test(name)) score += 100;
-    if (/aria|jenny|ava|samantha|google us english|neural/.test(name)) score += 80;
+    if (/aria|jenny|ava|samantha|neural/.test(name)) score += 80;
     if (/enhanced|premium/.test(name)) score += 50;
     if (voice.lang.toLowerCase() === "en-us") score += 10;
     if (voice.default) score += 2;
     return score;
   };
 
-  englishVoices.sort((a, b) => naturalVoiceScore(b) - naturalVoiceScore(a));
+  // Keep Google US English available, but place it last because its
+  // word-boundary timing may not align reliably with the green highlight.
+  englishVoices.sort((a, b) => {
+    const aGoogle = /google us english/i.test(a.name) ? 1 : 0;
+    const bGoogle = /google us english/i.test(b.name) ? 1 : 0;
+    return aGoogle - bGoogle || naturalVoiceScore(b) - naturalVoiceScore(a);
+  });
 
   select.replaceChildren();
   englishVoices.forEach(voice => {
@@ -528,8 +534,11 @@ function loadVoices() {
   });
 
   const stillAvailable = englishVoices.find(v => v.name === previouslySelected);
-  const preferred = englishVoices.find(v => naturalVoiceScore(v) >= 80)
-    || englishVoices.find(v => v.lang.toLowerCase() === "en-us")
+  const preferred = englishVoices.find(v =>
+    !/google us english/i.test(v.name) && naturalVoiceScore(v) >= 80
+  ) || englishVoices.find(v =>
+    !/google us english/i.test(v.name) && v.lang.toLowerCase() === "en-us"
+  ) || englishVoices.find(v => !/google us english/i.test(v.name))
     || englishVoices[0];
 
   if (stillAvailable) {
