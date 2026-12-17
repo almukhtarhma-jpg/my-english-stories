@@ -225,6 +225,9 @@ footer {
       ستظهر جميع الكلمات في نهاية القصة.
     </p>
  <div id="story">Your story will appear here...</div>
+ <div class="controls" style="margin-top:12px;">
+   <button class="blue" type="button" onclick="translateSelectedSentence()">🌍 ترجم الجملة المحددة</button>
+ </div>
 
 <div id="liveTranslation" class="translation-box">
   <p>ستظهر هنا ترجمة الكلمة أثناء القراءة</p>
@@ -453,6 +456,61 @@ async function addTranslation(word, wordElement) {
     retry.onclick = () => addTranslation(word, wordElement);
 
     box.append(selected, message, retry);
+  }
+}
+
+async function translateSelectedSentence() {
+  const selection = window.getSelection();
+  const sentence = selection ? selection.toString().trim() : "";
+  const storyArea = document.getElementById("story");
+
+  if (!sentence || !selection.rangeCount ||
+      !storyArea.contains(selection.getRangeAt(0).commonAncestorContainer)) {
+    alert("ظلّلي الجملة الإنجليزية داخل القصة أولاً، ثم اضغطي زر ترجمة الجملة.");
+    return;
+  }
+
+  const range = selection.getRangeAt(0).cloneRange();
+  let endNode = range.endContainer.nodeType === Node.ELEMENT_NODE
+    ? range.endContainer
+    : range.endContainer.parentElement;
+  let endWord = endNode && endNode.closest ? endNode.closest(".word") : null;
+
+  const result = document.createElement("div");
+  result.className = "sentence-translation";
+  result.style.cssText = "display:block;direction:rtl;text-align:right;background:#eaf7ef;padding:10px 12px;margin:6px 0 12px;border-radius:8px;line-height:1.8;";
+  result.textContent = "جاري ترجمة الجملة...";
+  if (endWord && storyArea.contains(endWord)) {
+    endWord.insertAdjacentElement("afterend", result);
+  } else {
+    storyArea.appendChild(result);
+  }
+
+  try {
+    const url = "https://api.mymemory.translated.net/get?q=" +
+      encodeURIComponent(sentence) + "&langpair=en|ar";
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Translation request failed");
+    const data = await response.json();
+    const translated = data.responseData && data.responseData.translatedText;
+    if (!translated || data.responseStatus !== 200) {
+      throw new Error("No translation returned");
+    }
+
+    result.replaceChildren();
+    const label = document.createElement("strong");
+    label.textContent = "ترجمة الجملة: ";
+    const translationText = document.createElement("span");
+    translationText.textContent = translated;
+    const listen = document.createElement("button");
+    listen.type = "button";
+    listen.className = "blue";
+    listen.style.marginInlineStart = "8px";
+    listen.textContent = "🔊 استمع للجملة الإنجليزية";
+    listen.onclick = () => speakWord(sentence);
+    result.append(label, translationText, document.createElement("br"), listen);
+  } catch (error) {
+    result.textContent = "تعذرت ترجمة الجملة الآن. قد يكون حد الترجمة المجاني قد انتهى؛ حاولي لاحقاً.";
   }
 }
 
