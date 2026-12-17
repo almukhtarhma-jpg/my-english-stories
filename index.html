@@ -368,9 +368,11 @@ footer {
       <button class="blue" type="button" onclick="changeStoryFont(1)">A+ تكبير الخط</button>
     </div>
     <div class="page-navigation" aria-label="التنقل بين صفحات القصة">
-      <button class="blue" id="prevPageBtn" type="button" onclick="changeStoryPage(-1)" disabled>→ الصفحة السابقة</button>
+      <button class="blue" id="firstPageBtn" type="button" onclick="goToFirstPage()" disabled>⏮ أول صفحة</button>
+      <button class="blue" id="prevPageBtn" type="button" onclick="changeStoryPage(-1)" disabled>→ السابقة</button>
       <span id="pageStatus">0 / 0</span>
-      <button class="blue" id="nextPageBtn" type="button" onclick="changeStoryPage(1)" disabled>الصفحة التالية ←</button>
+      <button class="blue" id="nextPageBtn" type="button" onclick="changeStoryPage(1)" disabled>التالية ←</button>
+      <button class="blue" id="lastPageBtn" type="button" onclick="goToLastPage()" disabled>آخر صفحة ⏭</button>
     </div>
  <div id="story">Your story will appear here...</div>
 <div id="liveTranslation" class="translation-box">
@@ -774,11 +776,15 @@ const WORDS_PER_PAGE = 110;
 function updatePageNavigation() {
   const total = storyPages.length;
   const status = document.getElementById("pageStatus");
+  const first = document.getElementById("firstPageBtn");
   const prev = document.getElementById("prevPageBtn");
   const next = document.getElementById("nextPageBtn");
+  const last = document.getElementById("lastPageBtn");
   if (status) status.textContent = total ? (currentStoryPage + 1) + " / " + total : "0 / 0";
+  if (first) first.disabled = total < 2 || currentStoryPage === 0;
   if (prev) prev.disabled = total < 2 || currentStoryPage === 0;
   if (next) next.disabled = total < 2 || currentStoryPage >= total - 1;
+  if (last) last.disabled = total < 2 || currentStoryPage >= total - 1;
 }
 
 function setStoryPage(index, direction = 0) {
@@ -811,6 +817,14 @@ function setStoryPage(index, direction = 0) {
 
 function changeStoryPage(direction) {
   setStoryPage(currentStoryPage + direction, direction);
+}
+
+function goToFirstPage() {
+  setStoryPage(0, -1);
+}
+
+function goToLastPage() {
+  setStoryPage(storyPages.length - 1, 1);
 }
 
 function showStory() {
