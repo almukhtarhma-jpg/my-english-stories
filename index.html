@@ -500,7 +500,8 @@ function loadVoices() {
   voices = speechSynthesis.getVoices();
 
   const englishVoices = voices.filter(v =>
-    v.lang.toLowerCase().startsWith("en")
+    v.lang.toLowerCase().startsWith("en") &&
+    !/google/i.test(v.name)
   );
 
   // Put voices commonly associated with clearer, more natural narration first.
@@ -516,13 +517,7 @@ function loadVoices() {
     return score;
   };
 
-  // Keep Google US English available, but place it last because its
-  // word-boundary timing may not align reliably with the green highlight.
-  englishVoices.sort((a, b) => {
-    const aGoogle = /google us english/i.test(a.name) ? 1 : 0;
-    const bGoogle = /google us english/i.test(b.name) ? 1 : 0;
-    return aGoogle - bGoogle || naturalVoiceScore(b) - naturalVoiceScore(a);
-  });
+  englishVoices.sort((a, b) => naturalVoiceScore(b) - naturalVoiceScore(a));
 
   select.replaceChildren();
   englishVoices.forEach(voice => {
@@ -534,11 +529,8 @@ function loadVoices() {
   });
 
   const stillAvailable = englishVoices.find(v => v.name === previouslySelected);
-  const preferred = englishVoices.find(v =>
-    !/google us english/i.test(v.name) && naturalVoiceScore(v) >= 80
-  ) || englishVoices.find(v =>
-    !/google us english/i.test(v.name) && v.lang.toLowerCase() === "en-us"
-  ) || englishVoices.find(v => !/google us english/i.test(v.name))
+  const preferred = englishVoices.find(v => naturalVoiceScore(v) >= 80)
+    || englishVoices.find(v => v.lang.toLowerCase() === "en-us")
     || englishVoices[0];
 
   if (stillAvailable) {
