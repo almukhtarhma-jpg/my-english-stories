@@ -487,15 +487,9 @@ async function translateSelectedSentence() {
   }
 
   try {
-    const url = "https://api.mymemory.translated.net/get?q=" +
-      encodeURIComponent(sentence) + "&langpair=en|ar";
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("Translation request failed");
-    const data = await response.json();
-    const translated = data.responseData && data.responseData.translatedText;
-    if (!translated || data.responseStatus !== 200) {
-      throw new Error("No translation returned");
-    }
+    // استخدم نفس نظام الترجمة الاحتياطي: MyMemory ثم Google عند تعذر الأولى.
+    const translated = await getArabicTranslation(sentence);
+    if (!translated) throw new Error("No translation returned");
 
     result.replaceChildren();
     const label = document.createElement("strong");
