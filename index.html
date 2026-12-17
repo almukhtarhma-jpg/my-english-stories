@@ -431,10 +431,10 @@ footer {
       <button class="blue" type="button" onclick="changeStoryFont(1)">A+ تكبير الخط</button>
     </div>
  <div id="story">Your story will appear here...</div>
-    <div class="page-navigation" aria-label="التنقل بين صفحات القصة">
-      <button class="page-arrow" id="prevPageBtn" type="button" onclick="changeStoryPage(-1)" disabled aria-label="الصفحة السابقة">‹</button>
+    <div class="page-navigation" aria-label="Story page navigation">
+      <button class="page-arrow" id="prevPageBtn" type="button" onclick="changeStoryPage(-1)" disabled aria-label="Previous page">‹</button>
       <span id="pageStatus">0 / 0</span>
-      <button class="page-arrow" id="nextPageBtn" type="button" onclick="changeStoryPage(1)" disabled aria-label="الصفحة التالية">›</button>
+      <button class="page-arrow" id="nextPageBtn" type="button" onclick="changeStoryPage(1)" disabled aria-label="Next page">›</button>
     </div>
 <div id="liveTranslation" class="translation-box">
   <p>ستظهر هنا ترجمة الكلمة أثناء القراءة</p>
@@ -839,7 +839,7 @@ function updatePageNavigation() {
   const status = document.getElementById("pageStatus");
   const prev = document.getElementById("prevPageBtn");
   const next = document.getElementById("nextPageBtn");
-  if (status) status.textContent = total ? "Page " + (currentStoryPage + 1) + " of " + total : "0 / 0";
+  if (status) status.textContent = total ? "Page " + (currentStoryPage + 1) + " of " + total : "Page 0 of 0";
   if (prev) prev.disabled = total < 2 || currentStoryPage === 0;
   if (next) next.disabled = total < 2 || currentStoryPage >= total - 1;
 }
