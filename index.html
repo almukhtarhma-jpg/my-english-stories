@@ -162,24 +162,49 @@ button:focus-visible {
   font-size: 21px;
   line-height: 2.05;
   color: #382f25;
-  background: var(--paper);
-  border: 1px solid #e8dfcd;
-  border-radius: 13px;
-  padding: 38px 42px;
+  background: #f5eedf;
+  border: 1px solid #e1d4bc;
+  border-radius: 5px 13px 13px 5px;
+  padding: 18px;
   margin: 18px auto 4px;
   max-width: 820px;
-  min-height: 320px;
-  box-shadow: 0 7px 22px rgba(76,57,31,.09);
+  min-height: 590px;
+  box-shadow: 0 9px 26px rgba(76,57,31,.13), inset 8px 0 14px rgba(107,83,48,.06);
+  overflow: hidden;
   overflow-wrap: break-word;
   position: relative;
+  perspective: 1200px;
 }
 #story .sentence-translation { font-family: Arial, sans-serif; }
-.story-page { display: none; min-height: 420px; }
+.story-page {
+  display: none;
+  min-height: 550px;
+  padding: 30px 34px;
+  background: linear-gradient(90deg, rgba(142,112,68,.055), transparent 5%, transparent 96%, rgba(142,112,68,.035));
+  border-left: 1px solid rgba(151,125,83,.12);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
 .story-page.active { display: block; }
+.story-page.flip-next { animation: bookFlipNext .52s ease both; transform-origin: left center; }
+.story-page.flip-prev { animation: bookFlipPrev .52s ease both; transform-origin: right center; }
+@keyframes bookFlipNext {
+  0% { opacity:.55; transform: rotateY(-13deg) translateX(12px); box-shadow:-16px 0 22px rgba(75,55,28,.12); }
+  65% { opacity:1; transform: rotateY(3deg) translateX(-2px); }
+  100% { opacity:1; transform:rotateY(0) translateX(0); box-shadow:none; }
+}
+@keyframes bookFlipPrev {
+  0% { opacity:.55; transform: rotateY(13deg) translateX(-12px); box-shadow:16px 0 22px rgba(75,55,28,.12); }
+  65% { opacity:1; transform: rotateY(-3deg) translateX(2px); }
+  100% { opacity:1; transform:rotateY(0) translateX(0); box-shadow:none; }
+}
 .page-navigation { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin:12px auto; }
 .page-navigation button { min-width:112px; }
 #pageStatus { color:var(--muted); font-size:14px; font-weight:650; min-width:80px; text-align:center; }
-@media (max-width:640px) { .story-page { min-height:320px; } }
+@media (max-width:640px) {
+  #story { min-height:520px; padding:10px; font-size:18px; }
+  .story-page { min-height:490px; padding:22px 18px; }
+}
 .word {
   display: inline-flex;
   flex-direction: column-reverse;
@@ -744,7 +769,7 @@ function clearDifficultWords() {
 
 let storyPages = [];
 let currentStoryPage = 0;
-const WORDS_PER_PAGE = 150;
+const WORDS_PER_PAGE = 110;
 
 function updatePageNavigation() {
   const total = storyPages.length;
@@ -756,14 +781,28 @@ function updatePageNavigation() {
   if (next) next.disabled = total < 2 || currentStoryPage >= total - 1;
 }
 
-function setStoryPage(index) {
+function setStoryPage(index, direction = 0) {
   if (!storyPages.length) {
     currentStoryPage = 0;
     updatePageNavigation();
     return;
   }
-  currentStoryPage = Math.max(0, Math.min(index, storyPages.length - 1));
-  storyPages.forEach((page, i) => page.classList.toggle("active", i === currentStoryPage));
+  const nextIndex = Math.max(0, Math.min(index, storyPages.length - 1));
+  if (nextIndex === currentStoryPage && storyPages[currentStoryPage]?.classList.contains("active")) {
+    updatePageNavigation();
+    return;
+  }
+  currentStoryPage = nextIndex;
+  storyPages.forEach((page, i) => {
+    page.classList.toggle("active", i === currentStoryPage);
+    page.classList.remove("flip-next", "flip-prev");
+  });
+  const activePage = storyPages[currentStoryPage];
+  if (activePage && direction !== 0) {
+    const animationClass = direction > 0 ? "flip-next" : "flip-prev";
+    activePage.classList.add(animationClass);
+    activePage.addEventListener("animationend", () => activePage.classList.remove(animationClass), { once: true });
+  }
   document.querySelectorAll("#story .word").forEach(span => span.classList.remove("active-word"));
   hideWordTranslation();
   document.querySelectorAll("#story .sentence-translation").forEach(item => item.remove());
@@ -771,7 +810,7 @@ function setStoryPage(index) {
 }
 
 function changeStoryPage(direction) {
-  setStoryPage(currentStoryPage + direction);
+  setStoryPage(currentStoryPage + direction, direction);
 }
 
 function showStory() {
