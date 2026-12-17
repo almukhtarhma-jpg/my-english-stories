@@ -18,17 +18,22 @@
 }
 
 .word.active-word {
-  background-color: #ffe58a;
-  outline: 2px solid #e5b93c;
+  background: transparent;
+  outline: none;
 }
 
 .inline-meaning {
   display: block;
-  color: #16834a;
+  color: #47745a;
+  font-family: Arial, sans-serif;
   font-size: 12px;
+  font-weight: normal;
   direction: rtl;
-  margin-top: 0;
-  margin-bottom: 2px;
+  margin: 0 0 2px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   text-align: center;
 }
 
@@ -503,7 +508,7 @@ async function translateSelectedSentence() {
 
   const result = document.createElement("div");
   result.className = "sentence-translation";
-  result.style.cssText = "display:block;direction:rtl;text-align:right;background:#eaf7ef;padding:10px 12px;margin:6px 0 12px;border-radius:8px;line-height:1.8;";
+  result.style.cssText = "display:block;direction:rtl;text-align:right;color:#47745a;background:transparent;padding:0;margin:3px 0 8px;border:0;border-radius:0;box-shadow:none;line-height:1.8;";
   result.textContent = "جاري ترجمة الجملة...";
   if (endWord && storyArea.contains(endWord)) {
     endWord.insertAdjacentElement("afterend", result);
