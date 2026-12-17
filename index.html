@@ -789,7 +789,7 @@ function showStory() {
   storyPages = [];
   currentStoryPage = 0;
 
-  const parts = text.match(/\\s+|[^\\s]+/g) || [];
+  const parts = text.match(/\s+|[^\s]+/g) || [];
   let position = 0;
   let wordCount = 0;
   let page = null;
@@ -806,13 +806,13 @@ function showStory() {
     const start = position;
     position += part.length;
 
-    if (/^\\s+$/.test(part)) {
+    if (/^\s+$/.test(part)) {
       if (page) page.appendChild(document.createTextNode(part));
       return;
     }
 
     const clean = part.replace(
-      /^[^\\p{L}']+|[^\\p{L}']+$/gu, ""
+      /^[^\p{L}']+|[^\p{L}']+$/gu, ""
     );
 
     if (!clean) {
