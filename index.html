@@ -529,7 +529,7 @@ async function translateSelectedSentence() {
   const result = document.createElement("div");
   result.className = "sentence-translation";
   result.dataset.source = sentence;
-  result.style.cssText = "position:absolute;z-index:20;display:block;direction:rtl;text-align:right;color:#183d2d;font-family:Arial,sans-serif;font-size:17px;font-weight:600;background:#fffdf7;padding:9px 13px;margin:0;border:1px solid #9bb9a5;border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,.22);line-height:1.8;max-width:90%;width:max-content;white-space:normal;overflow-wrap:anywhere;pointer-events:none;";
+  result.style.cssText = "position:absolute;z-index:20;display:block;direction:rtl;text-align:right;color:#183d2d;font-family:Arial,sans-serif;font-size:17px;font-weight:600;background:#fffdf7;padding:9px 13px;margin:0;border:1px solid #9bb9a5;border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,.22);line-height:1.8;max-width:90%;width:max-content;white-space:normal;overflow-wrap:anywhere;pointer-events:auto;";
   result.textContent = "جارٍ الترجمة...";
   // اعرض الترجمة في فقاعة واضحة قرب الجملة المحددة دون تحريك نص القصة.
   const selectedRect = range.getBoundingClientRect();
@@ -555,7 +555,27 @@ async function translateSelectedSentence() {
   try {
     const translated = await getArabicTranslation(sentence);
     if (!translated) throw new Error("No translation returned");
-    result.textContent = translated;
+    result.replaceChildren();
+    const translationText = document.createElement("span");
+    translationText.textContent = translated;
+    const listenButton = document.createElement("button");
+    listenButton.type = "button";
+    listenButton.textContent = "🔊 استماع";
+    listenButton.title = "استمع إلى ترجمة الجملة بالعربية";
+    listenButton.style.cssText = "display:inline-block;margin:7px 0 0 8px;padding:5px 10px;border:0;border-radius:6px;background:#e6f1e9;color:#183d2d;cursor:pointer;font-size:14px;";
+    listenButton.addEventListener("mousedown", event => event.preventDefault());
+    listenButton.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) {
+        alert("الصوت غير مدعوم في هذا المتصفح.");
+        return;
+      }
+      speechSynthesis.cancel();
+      const speech = new SpeechSynthesisUtterance(translated);
+      speech.lang = "ar";
+      speech.rate = 0.9;
+      speechSynthesis.speak(speech);
+    });
+    result.append(translationText, document.createElement("br"), listenButton);
   } catch (error) {
     result.textContent = "تعذرت الترجمة الآن. حاولي تحديد الجملة مرة أخرى لاحقاً.";
   }
