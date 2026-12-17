@@ -364,15 +364,21 @@ function speakWord(word) {
   speechSynthesis.speak(speech);
 }
 
-function showWordTranslation(word, meaning, loading = false) {
-  const box = document.getElementById("liveTranslation");
-  box.replaceChildren();
+function showWordTranslation(word, meaning, loading = false, wordElement = null) {
+  const storyArea = document.getElementById("story");
+  if (!storyArea || !wordElement || !wordElement.isConnected) return;
 
-  const english = document.createElement("strong");
+  // احذف الفقاعة السابقة حتى تظهر ترجمة الكلمة الحالية فقط.
+  storyArea.querySelectorAll(".word-translation").forEach(item => item.remove());
+
+  const box = document.createElement("div");
+  box.className = "word-translation";
+  box.style.cssText = "position:absolute;z-index:25;display:block;direction:rtl;text-align:right;color:#183d2d;font-family:Arial,sans-serif;font-size:16px;font-weight:600;background:#fffdf7;padding:8px 12px;border:1px solid #9bb9a5;border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,.22);line-height:1.7;max-width:90%;width:max-content;white-space:normal;overflow-wrap:anywhere;";
+
+  const english = document.createElement("div");
   english.textContent = word;
   english.style.direction = "ltr";
-  english.style.display = "block";
-  english.style.marginBottom = "6px";
+  english.style.marginBottom = "3px";
 
   const arabic = document.createElement("div");
   arabic.textContent = loading ? "جاري ترجمة الكلمة..." : meaning;
@@ -380,11 +386,32 @@ function showWordTranslation(word, meaning, loading = false) {
 
   const listen = document.createElement("button");
   listen.type = "button";
-  listen.textContent = "🔊 اسمع الكلمة";
-  listen.style.marginTop = "8px";
+  listen.textContent = "🔊 استماع";
+  listen.style.marginTop = "6px";
   listen.onclick = () => speakWord(word);
 
   box.append(english, arabic, listen);
+  storyArea.appendChild(box);
+
+  // ضع الفقاعة فوق الكلمة دون إضافة سطر أو تغيير تنسيق القصة.
+  const wordRect = wordElement.getBoundingClientRect();
+  const storyRect = storyArea.getBoundingClientRect();
+  const top = wordRect.top - storyRect.top + storyArea.scrollTop - 8;
+  const left = wordRect.left - storyRect.left + storyArea.scrollLeft;
+  box.style.top = Math.max(4, top) + "px";
+  box.style.left = Math.max(8, Math.min(left, storyArea.clientWidth - 220)) + "px";
+  box.style.transform = "translateY(-100%)";
+
+  requestAnimationFrame(() => {
+    const rect = box.getBoundingClientRect();
+    const areaRect = storyArea.getBoundingClientRect();
+    if (rect.top < areaRect.top + 4) {
+      box.style.top = (wordRect.bottom - storyRect.top + storyArea.scrollTop + 8) + "px";
+      box.style.transform = "none";
+    }
+    const maxLeft = Math.max(8, storyArea.clientWidth - box.offsetWidth - 8);
+    box.style.left = Math.max(8, Math.min(left, maxLeft)) + "px";
+  });
 }
 
 async function getArabicTranslation(word) {
@@ -434,7 +461,7 @@ async function getArabicTranslation(word) {
 async function addTranslation(word, wordElement) {
   // انطق الكلمة الإنجليزية فور الضغط عليها.
   speakWord(word);
-  showWordTranslation(word, "", true);
+  showWordTranslation(word, "", true, wordElement);
 
   try {
     const meaning = await getArabicTranslation(word);
@@ -455,42 +482,18 @@ async function addTranslation(word, wordElement) {
 
     localStorage.setItem("myVocabulary", JSON.stringify(savedWords));
 
-    // أظهر ترجمة الكلمة المختارة فوقها؛ وتُحفظ تلقائياً في قاموس الكلمات.
-    if (wordElement && wordElement.isConnected) {
-      let inline = wordElement.querySelector(".inline-meaning");
-      if (!inline) {
-        inline = document.createElement("span");
-        inline.className = "inline-meaning";
-        wordElement.appendChild(inline);
-      }
-      inline.textContent = meaning;
-    }
-
-    showWordTranslation(word, meaning);
+    // اعرض المعنى في فقاعة عائمة بجانب الكلمة دون إدخال سطر داخل القصة.
+    showWordTranslation(word, meaning, false, wordElement);
     showVocabulary();
 
   } catch (error) {
     console.error("Translation failed:", error);
-    const box = document.getElementById("liveTranslation");
-    box.replaceChildren();
-
-    const selected = document.createElement("strong");
-    selected.textContent = word;
-    selected.style.display = "block";
-    selected.style.direction = "ltr";
-
-    const message = document.createElement("div");
-    message.textContent =
-      "لم نتمكن من جلب الترجمة الآن. تأكدي من اتصال الإنترنت وحاولي مرة أخرى.";
-    message.style.direction = "rtl";
-    message.style.marginTop = "8px";
-
-    const retry = document.createElement("button");
-    retry.type = "button";
-    retry.textContent = "إعادة المحاولة";
-    retry.onclick = () => addTranslation(word, wordElement);
-
-    box.append(selected, message, retry);
+    showWordTranslation(
+      word,
+      "تعذرت الترجمة الآن. حاولي الضغط مرة أخرى.",
+      false,
+      wordElement
+    );
   }
 }
 
