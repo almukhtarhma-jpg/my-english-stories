@@ -256,6 +256,19 @@ button:focus-visible {
   65% { opacity:1; transform: rotateY(-3deg) translateX(2px); }
   100% { opacity:1; transform:rotateY(0) translateX(0); box-shadow:none; }
 }
+.page-arrow {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 25px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.page-arrow:disabled { opacity: .35; cursor: default; }
 .page-navigation { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin:12px auto; }
 .page-navigation button { min-width:112px; }
 #pageStatus { color:var(--muted); font-size:14px; font-weight:650; min-width:80px; text-align:center; }
@@ -416,11 +429,9 @@ footer {
     </div>
  <div id="story">Your story will appear here...</div>
     <div class="page-navigation" aria-label="التنقل بين صفحات القصة">
-      <button class="blue" id="firstPageBtn" type="button" onclick="goToFirstPage()" disabled>⏮ First Page</button>
-      <button class="blue" id="prevPageBtn" type="button" onclick="changeStoryPage(-1)" disabled>← Previous Page</button>
+      <button class="page-arrow" id="prevPageBtn" type="button" onclick="changeStoryPage(-1)" disabled aria-label="الصفحة السابقة">‹</button>
       <span id="pageStatus">0 / 0</span>
-      <button class="blue" id="nextPageBtn" type="button" onclick="changeStoryPage(1)" disabled>Next Page →</button>
-      <button class="blue" id="lastPageBtn" type="button" onclick="goToLastPage()" disabled>Last Page ⏭</button>
+      <button class="page-arrow" id="nextPageBtn" type="button" onclick="changeStoryPage(1)" disabled aria-label="الصفحة التالية">›</button>
     </div>
 <div id="liveTranslation" class="translation-box">
   <p>ستظهر هنا ترجمة الكلمة أثناء القراءة</p>
@@ -823,15 +834,11 @@ const WORDS_PER_PAGE = 110;
 function updatePageNavigation() {
   const total = storyPages.length;
   const status = document.getElementById("pageStatus");
-  const first = document.getElementById("firstPageBtn");
   const prev = document.getElementById("prevPageBtn");
   const next = document.getElementById("nextPageBtn");
-  const last = document.getElementById("lastPageBtn");
-  if (status) status.textContent = total ? (currentStoryPage + 1) + " / " + total : "0 / 0";
-  if (first) first.disabled = total < 2 || currentStoryPage === 0;
+  if (status) status.textContent = total ? "Page " + (currentStoryPage + 1) + " of " + total : "0 / 0";
   if (prev) prev.disabled = total < 2 || currentStoryPage === 0;
   if (next) next.disabled = total < 2 || currentStoryPage >= total - 1;
-  if (last) last.disabled = total < 2 || currentStoryPage >= total - 1;
 }
 
 function setStoryPage(index, direction = 0) {
