@@ -11,10 +11,14 @@
   display: inline-flex;
   flex-direction: column-reverse;
   align-items: center;
-  vertical-align: middle;
-  margin: 3px 2px;
+  vertical-align: baseline;
+  margin: 0;
+  padding: 0;
   cursor: pointer;
-  border-radius: 5px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .word.active-word {
@@ -151,11 +155,15 @@ button:hover { background: #174d36; }
 
 .word {
   cursor: pointer;
-  border-bottom: 1px dotted #287653;
+  border: 0;
+  text-decoration: none;
+  background: transparent;
+  box-shadow: none;
 }
 
 .word:hover {
-  background: #e4f2e9;
+  background: transparent;
+  text-decoration: none;
 }
 
 table {
