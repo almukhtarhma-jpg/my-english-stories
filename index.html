@@ -697,6 +697,14 @@ function changeStoryFont(amount) {
   document.getElementById("story").style.fontSize = storyFontSize + "px";
 }
 
+// Split pasted story text into reading pages automatically.
+document.getElementById("storyInput").addEventListener("paste", () => {
+  setTimeout(() => {
+    const pastedText = document.getElementById("storyInput").value.trim();
+    if (pastedText) showStory();
+  }, 0);
+});
+
 function saveStory() {
   const text = document.getElementById("storyInput").value.trim();
   if (!text) {
