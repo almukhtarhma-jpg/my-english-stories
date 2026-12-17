@@ -250,6 +250,44 @@ tbody tr:hover { background: #fafcfb; }
   border: 1px dashed #d6e3d9;
   border-radius: 11px;
 }
+.review-panel {
+  background: linear-gradient(135deg, #f1f7f2, #fbfdfb);
+  border: 1px solid #d8e7dc;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 14px 0 20px;
+}
+.review-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--green-900);
+}
+.review-summary span { color: var(--muted); font-size: 13px; }
+.review-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 12px;
+  text-align: center;
+}
+.review-word {
+  direction: ltr;
+  font: 700 25px Georgia, serif;
+  color: var(--green-950);
+  margin: 4px 0 10px;
+}
+.review-meaning {
+  direction: rtl;
+  color: #426d51;
+  font-size: 18px;
+  margin: 10px 0;
+}
+.review-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.review-actions button { min-width: 125px; }
+
 footer {
   text-align: center;
   padding: 22px 16px 30px;
@@ -338,10 +376,23 @@ footer {
 </div>
 
   <section class="card">
-    <h2>⭐ Vocabulary – الكلمات الصعبة</h2>
+    <h2>⭐ My Vocabulary – قاموسي الشخصي</h2>
     <p class="small">
-      ستظهر الكلمات التي اخترتها وترجمتها هنا بعد القصة.
+      احفظي الكلمات التي تتعلمينها وراجعيها بانتظام حتى تثبت في ذاكرتك.
     </p>
+
+    <div id="reviewPanel" class="review-panel">
+      <div class="review-summary">
+        <strong>مراجعة ذكية للكلمات</strong>
+        <span id="reviewCount">الكلمات المستحقة للمراجعة: 0</span>
+      </div>
+      <div id="reviewCard" class="review-card">
+        <p class="small">ابدئي مراجعة الكلمات المحفوظة لتثبيت معانيها.</p>
+      </div>
+      <div class="controls">
+        <button onclick="startReview()">🧠 ابدأ المراجعة</button>
+      </div>
+    </div>
 
     <div id="vocabulary"></div>
 
@@ -943,17 +994,119 @@ function stopStory() {
   }
 }
 
+let reviewQueue = [];
+let currentReviewWord = null;
+let reviewMeaningVisible = false;
+
+function getDueWords() {
+  const now = Date.now();
+  return savedWords.filter(item => !item.nextReview || Number(item.nextReview) <= now);
+}
+
+function updateReviewCount() {
+  const count = document.getElementById("reviewCount");
+  if (count) count.textContent = "الكلمات المستحقة للمراجعة: " + getDueWords().length;
+}
+
+function startReview() {
+  reviewQueue = getDueWords().slice();
+  currentReviewWord = null;
+  reviewMeaningVisible = false;
+  const card = document.getElementById("reviewCard");
+  if (!reviewQueue.length) {
+    card.innerHTML = '<p class="empty">رائع! لا توجد كلمات مستحقة الآن. عودي لاحقاً للمراجعة.</p>';
+    updateReviewCount();
+    return;
+  }
+  showNextReviewWord();
+}
+
+function showNextReviewWord() {
+  const card = document.getElementById("reviewCard");
+  if (!reviewQueue.length) {
+    currentReviewWord = null;
+    card.innerHTML = '<p class="empty">أحسنتِ! انتهيتِ من مراجعة الكلمات المستحقة اليوم. 🌟</p>';
+    updateReviewCount();
+    return;
+  }
+  currentReviewWord = reviewQueue.shift();
+  reviewMeaningVisible = false;
+  card.replaceChildren();
+
+  const progress = document.createElement("p");
+  progress.className = "small";
+  progress.textContent = "متبقي في هذه الجولة: " + (reviewQueue.length + 1);
+  const word = document.createElement("div");
+  word.className = "review-word";
+  word.textContent = currentReviewWord.word;
+  const listen = document.createElement("button");
+  listen.type = "button";
+  listen.className = "blue";
+  listen.textContent = "🔊 استماع";
+  listen.onclick = () => speakWord(currentReviewWord.word);
+  const meaning = document.createElement("div");
+  meaning.className = "review-meaning";
+  meaning.textContent = "حاولي تذكّر المعنى قبل إظهاره";
+  meaning.id = "reviewMeaning";
+  const reveal = document.createElement("button");
+  reveal.type = "button";
+  reveal.textContent = "إظهار المعنى";
+  reveal.onclick = () => {
+    meaning.textContent = currentReviewWord.meaning || "لا يوجد معنى محفوظ";
+    reviewMeaningVisible = true;
+    reveal.disabled = true;
+    reveal.textContent = "تم إظهار المعنى";
+  };
+  const actions = document.createElement("div");
+  actions.className = "review-actions";
+  const known = document.createElement("button");
+  known.type = "button";
+  known.textContent = "✓ عرفتها";
+  known.onclick = () => gradeReview(true);
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "red";
+  retry.textContent = "↻ أحتاج مراجعة";
+  retry.onclick = () => gradeReview(false);
+  actions.append(known, retry);
+  card.append(progress, word, listen, meaning, reveal, actions);
+}
+
+function gradeReview(known) {
+  if (!currentReviewWord) return;
+  const item = savedWords.find(w => w.word.toLowerCase() === currentReviewWord.word.toLowerCase());
+  if (!item) {
+    showNextReviewWord();
+    return;
+  }
+  const now = Date.now();
+  if (known) {
+    const intervals = [1, 3, 7, 14, 30];
+    item.reviewCount = (Number(item.reviewCount) || 0) + 1;
+    const days = intervals[Math.min(item.reviewCount - 1, intervals.length - 1)];
+    item.nextReview = now + days * 24 * 60 * 60 * 1000;
+    item.lastReviewed = now;
+  } else {
+    item.nextReview = now + 10 * 60 * 1000;
+    item.lastReviewed = now;
+    item.reviewCount = 0;
+  }
+  localStorage.setItem("myVocabulary", JSON.stringify(savedWords));
+  currentReviewWord = null;
+  updateReviewCount();
+  showNextReviewWord();
+}
+
 function showVocabulary() {
   const area = document.getElementById("vocabulary");
   area.replaceChildren();
+  updateReviewCount();
 
-  const storyList = savedWords.filter(w =>
-    storyWords.includes(w.word.toLowerCase())
-  );
+  const storyList = savedWords.slice();
 
   if (!storyList.length) {
     area.innerHTML =
-      '<p class="empty">لا توجد كلمات محفوظة من هذه القصة بعد.</p>';
+      '<p class="empty">لم تحفظي كلمات بعد. اضغطي على أي كلمة في القصة لإضافتها إلى قاموسك.</p>';
     return;
   }
 
