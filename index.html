@@ -235,6 +235,12 @@ button:focus-visible {
   backface-visibility: hidden;
 }
 .story-page.active { display: block; }
+#story.theme-medium { background:#dedbd3; color:#373737; border-color:#c5c0b5; }
+#story.theme-medium .story-page { background:linear-gradient(90deg,rgba(0,0,0,.035),transparent 5%,transparent 96%,rgba(0,0,0,.025)); }
+#story.theme-dark { background:#25282d; color:#e7e5df; border-color:#41454d; box-shadow:0 9px 26px rgba(0,0,0,.3), inset 8px 0 14px rgba(0,0,0,.12); }
+#story.theme-dark .story-page { background:linear-gradient(90deg,rgba(255,255,255,.035),transparent 5%,transparent 96%,rgba(255,255,255,.02)); border-left-color:rgba(255,255,255,.08); }
+#story.theme-dark .story-page-number { color:#aaa; border-top-color:rgba(255,255,255,.15); }
+#story.theme-dark .word-translation, #story.theme-dark .sentence-translation { color:#222; }
 .story-page-number {
   margin-top: 28px;
   padding-top: 10px;
@@ -269,6 +275,10 @@ button:focus-visible {
   justify-content: center;
 }
 .page-arrow:disabled { opacity: .35; cursor: default; }
+.reading-options { justify-content:center; }
+.font-size-button { min-width:34px !important; padding:5px 8px !important; font-size:12px !important; line-height:1.2; }
+.theme-button { min-width:0 !important; padding:5px 9px !important; font-size:12px !important; background:#777; color:#fff; border-radius:6px; }
+.reading-theme-label { font-size:13px; color:var(--muted); margin-left:5px; }
 .page-navigation { display:flex; direction:ltr; align-items:center; justify-content:center; gap:12px; flex-wrap:nowrap; margin:12px auto; }
 .page-navigation .page-arrow { min-width:38px; flex:0 0 38px; }
 #prevPageBtn { order:1; }
@@ -426,9 +436,13 @@ footer {
     <p class="small">
       اضغطي على أي كلمة لمعرفة معناها وسماع نطقها، أو ظلّلي جملة لترجمتها.
     </p>
-    <div class="controls" style="margin:10px 0">
-      <button class="blue" type="button" onclick="changeStoryFont(-1)">A− Decrease Text Size</button>
-      <button class="blue" type="button" onclick="changeStoryFont(1)">A+ Increase Text Size</button>
+    <div class="controls reading-options" style="margin:8px 0; gap:6px; align-items:center">
+      <button class="blue font-size-button" type="button" onclick="changeStoryFont(-1)">A−</button>
+      <button class="blue font-size-button" type="button" onclick="changeStoryFont(1)">A+</button>
+      <span class="reading-theme-label">Reading:</span>
+      <button class="theme-button" type="button" onclick="setReadingTheme('light')">Light</button>
+      <button class="theme-button" type="button" onclick="setReadingTheme('medium')">Medium</button>
+      <button class="theme-button" type="button" onclick="setReadingTheme('dark')">Dark</button>
     </div>
  <div id="story">Your story will appear here...</div>
     <div class="page-navigation" aria-label="Story page navigation">
@@ -779,6 +793,13 @@ async function translateSelectedSentence() {
 })(); 
 
 let storyFontSize = 21;
+
+function setReadingTheme(theme) {
+  const story = document.getElementById("story");
+  if (!story) return;
+  story.classList.remove("theme-light", "theme-medium", "theme-dark");
+  if (theme !== "light") story.classList.add("theme-" + theme);
+}
 
 function changeStoryFont(amount) {
   storyFontSize = Math.max(16, Math.min(30, storyFontSize + amount));
