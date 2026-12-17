@@ -250,6 +250,30 @@ tbody tr:hover { background: #fafcfb; }
   border: 1px dashed #d6e3d9;
   border-radius: 11px;
 }
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 92px;
+  padding: 13px 8px;
+  text-align: center;
+  background: linear-gradient(145deg, #f3f8f4, #ffffff);
+  border: 1px solid #dce9df;
+  border-radius: 13px;
+}
+.stat-item span { color: var(--muted); font-size: 12px; }
+.stat-item strong { color: var(--green-900); font-size: 27px; line-height: 1.2; }
+@media (max-width: 640px) {
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .review-panel {
   background: linear-gradient(135deg, #f1f7f2, #fbfdfb);
   border: 1px solid #d8e7dc;
@@ -374,6 +398,17 @@ footer {
 <div id="liveTranslation" class="translation-box">
   <p>ستظهر هنا ترجمة الكلمة أثناء القراءة</p>
 </div>
+
+  <section class="card" id="learningStats">
+    <h2>📊 Learning Progress – إحصائيات التعلم</h2>
+    <p class="small">تابعي تطورك في قراءة القصص وتعلّم الكلمات الإنجليزية.</p>
+    <div class="stats-grid">
+      <div class="stat-item"><span>إجمالي الكلمات</span><strong id="statTotalWords">0</strong></div>
+      <div class="stat-item"><span>كلمات أتقنتها</span><strong id="statMasteredWords">0</strong></div>
+      <div class="stat-item"><span>تحتاج إلى مراجعة</span><strong id="statDueWords">0</strong></div>
+      <div class="stat-item"><span>القصص التي قرأتها</span><strong id="statStoriesRead">0</strong></div>
+    </div>
+  </section>
 
   <section class="card">
     <h2>⭐ My Vocabulary – قاموسي الشخصي</h2>
@@ -771,6 +806,7 @@ function showStory() {
   stopStory();
   area.replaceChildren();
   storyWords = [];
+  recordStoryRead(text);
 
   const parts = text.match(/\s+|[^\s]+/g) || [];
   let position = 0;
@@ -1003,9 +1039,46 @@ function getDueWords() {
   return savedWords.filter(item => !item.nextReview || Number(item.nextReview) <= now);
 }
 
+function getReadStories() {
+  try {
+    return JSON.parse(localStorage.getItem("myReadStories") || "[]");
+  } catch (error) {
+    return [];
+  }
+}
+
+function recordStoryRead(text) {
+  // A stable lightweight fingerprint avoids saving full story text in reading history.
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const id = (hash >>> 0).toString(16);
+  const history = getReadStories();
+  if (!history.some(item => item.id === id)) {
+    const title = text.split(/[.!?\\n]/)[0].trim().slice(0, 70) || "قصة";
+    history.push({ id, title, readAt: Date.now() });
+    localStorage.setItem("myReadStories", JSON.stringify(history));
+  }
+  updateLearningStats();
+}
+
+function updateLearningStats() {
+  const set = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = String(value);
+  };
+  set("statTotalWords", savedWords.length);
+  set("statMasteredWords", savedWords.filter(item => Number(item.reviewCount) > 0).length);
+  set("statDueWords", getDueWords().length);
+  set("statStoriesRead", getReadStories().length);
+}
+
 function updateReviewCount() {
   const count = document.getElementById("reviewCount");
   if (count) count.textContent = "الكلمات المستحقة للمراجعة: " + getDueWords().length;
+  updateLearningStats();
 }
 
 function startReview() {
@@ -1161,6 +1234,7 @@ function showVocabulary() {
   });
 
   area.appendChild(table);
+  updateLearningStats();
 }
 
 function exportWords() {
@@ -1200,6 +1274,7 @@ if (previouslySavedStory) {
 }
 
 showVocabulary();
+updateLearningStats();
 </script>
 
 </body>
