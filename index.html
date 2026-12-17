@@ -502,32 +502,52 @@ function loadVoices() {
     return;
   }
 
-  voices = speechSynthesis.getVoices();
-
   const select = document.getElementById("voiceSelect");
-  select.replaceChildren();
+  const previouslySelected = select.value;
+  voices = speechSynthesis.getVoices();
 
   const englishVoices = voices.filter(v =>
     v.lang.toLowerCase().startsWith("en")
   );
 
-  englishVoices.forEach((voice, index) => {
+  // Put voices commonly associated with clearer, more natural narration first.
+  // Actual availability and sound quality depend on the browser and operating system.
+  const naturalVoiceScore = voice => {
+    const name = voice.name.toLowerCase();
+    let score = 0;
+    if (/natural|online/.test(name)) score += 100;
+    if (/aria|jenny|ava|samantha|google us english|neural/.test(name)) score += 80;
+    if (/enhanced|premium/.test(name)) score += 50;
+    if (voice.lang.toLowerCase() === "en-us") score += 10;
+    if (voice.default) score += 2;
+    return score;
+  };
+
+  englishVoices.sort((a, b) => naturalVoiceScore(b) - naturalVoiceScore(a));
+
+  select.replaceChildren();
+  englishVoices.forEach(voice => {
     const option = document.createElement("option");
     option.value = voice.name;
-    option.textContent =
-      voice.name + " (" + voice.lang + ")";
+    const naturalHint = naturalVoiceScore(voice) >= 80 ? " ★" : "";
+    option.textContent = voice.name + naturalHint + " (" + voice.lang + ")";
     select.appendChild(option);
   });
 
-  const american = englishVoices.find(v =>
-    v.lang.toLowerCase() === "en-us"
-  );
+  const stillAvailable = englishVoices.find(v => v.name === previouslySelected);
+  const preferred = englishVoices.find(v => naturalVoiceScore(v) >= 80)
+    || englishVoices.find(v => v.lang.toLowerCase() === "en-us")
+    || englishVoices[0];
 
-  if (american) select.value = american.name;
+  if (stillAvailable) {
+    select.value = stillAvailable.name;
+  } else if (preferred) {
+    select.value = preferred.name;
+  }
 
   document.getElementById("voiceStatus").textContent =
     englishVoices.length
-      ? englishVoices.length + " English voices available."
+      ? "★ Natural-sounding options are listed first when your device provides them. Voice quality depends on your browser and system."
       : "لا توجد أصوات إنجليزية متاحة حالياً.";
 }
 
