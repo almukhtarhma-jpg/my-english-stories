@@ -425,27 +425,56 @@ body.vocabulary-view .reader-section .vocab-page { display:block !important; }
 body.reading-view .container > section:not(.reader-section) { display:none !important; }
 body.reading-view .reader-section .vocab-page { display:none !important; }
 body.reading-view .reader-section .audio-toolbar { display:none !important; }
+/* Portrait book layout for focused reading. */
 body.reading-view .container {
-  width: min(100% - 24px, 1200px);
+  width: min(100% - 24px, 1040px);
 }
 body.reading-view .reader-section {
-  padding: 26px clamp(16px, 3vw, 34px);
+  padding: 24px clamp(12px, 2.5vw, 28px);
 }
 body.reading-view #story {
   width: 100%;
-  max-width: 1080px;
-  min-height: 700px;
+  max-width: 800px;
+  min-height: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+  background: #f7f3e9;
+  border: 1px solid #e4dccb;
+  border-radius: 4px;
+  box-shadow: 0 10px 30px rgba(45, 38, 27, .16);
 }
 body.reading-view #story .story-page {
-  height: 660px;
+  height: 1060px;
   min-height: 0;
+  padding: 42px 48px 58px;
+  background: #f7f3e9;
+  border-left: 0;
+}
+body.reading-view #story .story-page-number {
+  left: 48px;
+  right: 48px;
+  bottom: 18px;
 }
 @media (max-width: 640px) {
-  body.reading-view .container { width: min(100% - 16px, 1200px); }
-  body.reading-view .reader-section { padding: 14px 10px; }
-  body.reading-view #story { min-height: 440px; padding: 14px; }
-  body.reading-view #story .story-page { height: 400px; min-height: 0; padding: 22px 16px 48px; }
-  body.reading-view #story .story-page-number { left: 16px; right: 16px; bottom: 10px; }
+  body.reading-view .container { width: min(100% - 12px, 800px); }
+  body.reading-view .reader-section { padding: 10px 4px; }
+  body.reading-view #story {
+    width: 100%;
+    max-width: 100%;
+    min-height: 760px;
+    padding: 0;
+    border-radius: 3px;
+  }
+  body.reading-view #story .story-page {
+    height: 720px;
+    min-height: 0;
+    padding: 28px 22px 54px;
+  }
+  body.reading-view #story .story-page-number {
+    left: 22px;
+    right: 22px;
+    bottom: 12px;
+  }
 }
 table {
   width: 100%;
