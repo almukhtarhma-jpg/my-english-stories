@@ -660,6 +660,26 @@ body.reading-view #story.theme-medium .story-page {
 body.reading-view #story.theme-medium .story-page {
   background-image: none !important;
 }
+/* Distinct colors for the reading theme buttons. */
+.theme-light-button {
+  background: #fffdf5 !important;
+  color: #594b35 !important;
+  border: 1px solid #d8c9a9 !important;
+}
+.theme-light-button:hover { background: #f3ead7 !important; }
+.theme-medium-button {
+  background: #bdbab2 !important;
+  color: #30302e !important;
+  border: 1px solid #99958c !important;
+}
+.theme-medium-button:hover { background: #aaa69d !important; }
+.theme-dark-button {
+  background: #30343b !important;
+  color: #f5f3ed !important;
+  border: 1px solid #202329 !important;
+}
+.theme-dark-button:hover { background: #454b55 !important; }
+
 /* Keep light reading text crisp and readable. */
 #story:not(.theme-medium):not(.theme-dark),
 #story:not(.theme-medium):not(.theme-dark) .story-page,
@@ -738,9 +758,9 @@ body.reading-view #story.theme-medium .story-page {
       <button class="blue font-size-button" type="button" onclick="changeStoryFont(-1)">A−</button>
       <button class="blue font-size-button" type="button" onclick="changeStoryFont(1)">A+</button>
       <span class="reading-theme-label">Reading:</span>
-      <button class="theme-button" type="button" onclick="setReadingTheme('light')">Light</button>
-      <button class="theme-button" type="button" onclick="setReadingTheme('medium')">Medium</button>
-      <button class="theme-button" type="button" onclick="setReadingTheme('dark')">Dark</button>
+      <button class="theme-button theme-light-button" type="button" onclick="setReadingTheme('light')">Light</button>
+      <button class="theme-button theme-medium-button" type="button" onclick="setReadingTheme('medium')">Medium</button>
+      <button class="theme-button theme-dark-button" type="button" onclick="setReadingTheme('dark')">Dark</button>
     </div>
  <div id="story">Your text will appear here...</div>
     <div class="page-navigation" aria-label="Story page navigation">
