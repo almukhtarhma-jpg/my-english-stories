@@ -1243,7 +1243,7 @@ function clearDifficultWords() {
 
 let storyPages = [];
 let currentStoryPage = 0;
-const WORDS_PER_PAGE = 160;
+const WORDS_PER_PAGE = window.innerWidth <= 640 ? 85 : window.innerWidth <= 1000 ? 160 : 250;
 
 function updatePageNavigation() {
   const total = storyPages.length;
