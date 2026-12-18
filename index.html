@@ -1325,6 +1325,8 @@ function showStory() {
   storyWords = [];
   storyPages = [];
   currentStoryPage = 0;
+  // Apply the correct responsive page dimensions before measuring content.
+  setAppPage("reading");
 
   const parts = text.match(/\\s+|[^\\s]+/g) || [];
   let position = 0;
@@ -1412,7 +1414,6 @@ function showStory() {
 
   if (storyPages.length) setStoryPage(0);
   else updatePageNavigation();
-  setAppPage("reading");
 }
 let currentSpeechUtterance = null;
 
