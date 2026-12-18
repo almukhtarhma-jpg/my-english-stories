@@ -411,6 +411,26 @@ body.vocabulary-view .reader-section .vocab-page { display:block !important; }
 body.reading-view .container > section:not(.reader-section) { display:none !important; }
 body.reading-view .reader-section .vocab-page { display:none !important; }
 body.reading-view .reader-section .audio-toolbar { display:none !important; }
+body.reading-view .container {
+  width: min(100% - 24px, 1200px);
+}
+body.reading-view .reader-section {
+  padding: 26px clamp(16px, 3vw, 34px);
+}
+body.reading-view #story {
+  width: 100%;
+  max-width: 1080px;
+  min-height: 700px;
+}
+body.reading-view #story .story-page {
+  min-height: 660px;
+}
+@media (max-width: 640px) {
+  body.reading-view .container { width: min(100% - 16px, 1200px); }
+  body.reading-view .reader-section { padding: 14px 10px; }
+  body.reading-view #story { min-height: 440px; padding: 14px; }
+  body.reading-view #story .story-page { min-height: 400px; padding: 22px 16px; }
+}
 table {
   width: 100%;
   border-collapse: separate;
