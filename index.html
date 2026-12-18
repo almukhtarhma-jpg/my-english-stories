@@ -565,6 +565,32 @@ body.reading-view #story.theme-dark .story-page-number {
   color: #c3c3c3 !important;
   border-top-color: rgba(255,255,255,.18) !important;
 }
+/* Medium mode: consistent warm-grey page with clear dark text. */
+body.reading-view #story.theme-medium {
+  background: #dedbd3 !important;
+  color: #373737 !important;
+  border-color: #c5c0b5 !important;
+}
+body.reading-view #story.theme-medium .story-page {
+  background: #dedbd3 !important;
+  background-image: linear-gradient(90deg,rgba(0,0,0,.035),transparent 5%,transparent 96%,rgba(0,0,0,.025)) !important;
+  color: #373737 !important;
+  border-left-color: rgba(80,75,65,.14) !important;
+}
+body.reading-view #story.theme-medium .story-page-content,
+body.reading-view #story.theme-medium .story-page-content *,
+body.reading-view #story.theme-medium .word {
+  color: #373737 !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+body.reading-view #story.theme-medium .inline-meaning {
+  color: #47745a !important;
+}
+body.reading-view #story.theme-medium .story-page-number {
+  color: #77736b !important;
+  border-top-color: rgba(80,75,65,.2) !important;
+}
 /* Keep light reading text crisp and readable. */
 #story:not(.theme-medium):not(.theme-dark),
 #story:not(.theme-medium):not(.theme-dark) .story-page,
