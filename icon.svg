@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#205f42"/>
+<circle cx="256" cy="174" r="112" fill="#39a4d8"/>
+<path d="M256 62c-34 30-52 68-52 112s18 82 52 112c34-30 52-68 52-112s-18-82-52-112Z" fill="#78c98e"/>
+<path d="M146 174h220M256 62c-40 36-60 74-60 112s20 76 60 112M256 62c40 36 60 74 60 112s-20 76-60 112" fill="none" stroke="#eaf7ed" stroke-width="12" stroke-linecap="round"/>
+<path d="M82 290c65-25 122-19 174 18 52-37 109-43 174-18v132c-65-25-122-19-174 18-52-37-109-43-174-18Z" fill="#fffdf7"/>
+<path d="M256 308v132" stroke="#78a889" stroke-width="9"/>
+<path d="M112 330c44-12 82-8 116 9M112 362c44-12 82-8 116 9M284 339c34-17 72-21 116-9M284 371c34-17 72-21 116-9" stroke="#78a889" stroke-width="9" stroke-linecap="round" fill="none"/>
+<text x="256" y="485" font-size="35" font-family="Arial,sans-serif" font-weight="700" fill="#fff" text-anchor="middle">EN • عربي</text>
+</svg>
