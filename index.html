@@ -1241,6 +1241,7 @@ function clearStory() {
   document.getElementById("liveTranslation").replaceChildren();
   storyWords = [];
   localStorage.removeItem("mySavedStory");
+  localStorage.removeItem(READING_PROGRESS_KEY);
   showVocabulary();
 }
 
@@ -1260,6 +1261,22 @@ function clearDifficultWords() {
 let storyPages = [];
 let currentStoryPage = 0;
 const WORDS_PER_PAGE = window.innerWidth <= 640 ? 85 : window.innerWidth <= 1000 ? 160 : 250;
+
+const READING_PROGRESS_KEY = "myReadingProgress";
+
+function saveReadingProgress() {
+  const input = document.getElementById("storyInput");
+  if (!input || !input.value.trim() || !storyPages.length) return;
+  try {
+    localStorage.setItem(READING_PROGRESS_KEY, JSON.stringify({
+      text: input.value,
+      page: currentStoryPage,
+      savedAt: Date.now()
+    }));
+  } catch (error) {
+    console.warn("Could not save reading progress:", error);
+  }
+}
 
 function updatePageNavigation() {
   const total = storyPages.length;
@@ -1297,6 +1314,7 @@ function setStoryPage(index, direction = 0) {
   hideWordTranslation();
   document.querySelectorAll("#story .sentence-translation").forEach(item => item.remove());
   updatePageNavigation();
+  saveReadingProgress();
 }
 
 function changeStoryPage(direction) {
@@ -1598,11 +1616,21 @@ restoreReadingSettings();
   }
 });
 
-// Restore the previously saved story when the app is opened.
+// Restore the latest reading session, including its last page.
+let savedReadingProgress = null;
+try {
+  savedReadingProgress = JSON.parse(localStorage.getItem(READING_PROGRESS_KEY) || "null");
+} catch (error) {
+  console.warn("Could not read saved reading progress:", error);
+}
 const previouslySavedStory = localStorage.getItem("mySavedStory");
-if (previouslySavedStory) {
-  document.getElementById("storyInput").value = previouslySavedStory;
+const storyToRestore = savedReadingProgress?.text || previouslySavedStory;
+if (storyToRestore) {
+  document.getElementById("storyInput").value = storyToRestore;
   showStory();
+  if (savedReadingProgress && Number.isInteger(savedReadingProgress.page)) {
+    setStoryPage(savedReadingProgress.page);
+  }
 }
 
 showVocabulary();
