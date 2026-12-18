@@ -1325,13 +1325,14 @@ function showStory() {
   storyWords = [];
   storyPages = [];
   currentStoryPage = 0;
-  // Apply the correct responsive page dimensions before measuring content.
+  // Apply the active reading layout before measuring page height.
   setAppPage("reading");
 
-  const parts = text.match(/\\s+|[^\\s]+/g) || [];
+  const parts = text.match(/\s+|[^\s]+/g) || [];
   let position = 0;
   let page = null;
   let pageContent = null;
+  let pendingSpace = "";
 
   function createPage() {
     if (page) page.classList.remove("active");
@@ -1349,15 +1350,19 @@ function showStory() {
     const start = position;
     position += part.length;
 
-    if (/^\\s+$/.test(part)) return;
+    if (/^\s+$/.test(part)) {
+      pendingSpace += part;
+      return;
+    }
 
     const clean = part.replace(
-      /^[^\\p{L}']+|[^\\p{L}']+$/gu, ""
+      /^[^\p{L}']+|[^\p{L}']+$/gu, ""
     );
 
     if (!clean) {
       if (!page) createPage();
-      pageContent.appendChild(document.createTextNode(part));
+      pageContent.appendChild(document.createTextNode(pendingSpace + part));
+      pendingSpace = "";
       return;
     }
 
@@ -1381,17 +1386,25 @@ function showStory() {
       }, 350);
     });
 
+    const spacer = document.createTextNode(pendingSpace);
+    pendingSpace = "";
+    pageContent.appendChild(spacer);
     pageContent.appendChild(span);
 
-    // Measure the real rendered page height, including the current font and screen width.
-    if (pageContent.scrollHeight > pageContent.clientHeight + 1 && pageContent.querySelectorAll(".word").length > 1) {
+    // If this word overflows the page, move it (without its leading space) to a fresh page.
+    if (pageContent.scrollHeight > pageContent.clientHeight + 1 &&
+        pageContent.querySelectorAll(".word").length > 1) {
       pageContent.removeChild(span);
+      pageContent.removeChild(spacer);
       createPage();
       span.dataset.page = storyPages.length - 1;
       pageContent.appendChild(span);
     }
   });
 
+  if (pendingSpace && pageContent) {
+    pageContent.appendChild(document.createTextNode(pendingSpace));
+  }
 
   storyPages.forEach((storyPage, index) => {
     const pageNumber = document.createElement("div");
