@@ -419,6 +419,15 @@ section.reader-section .controls .theme-button { min-width:0 !important; min-hei
 }
 .vocabulary-tools input { flex:1 1 220px; margin:0; }
 .vocab-page { min-height:55vh; }
+.vocabulary-match { margin:12px 0 18px; padding:14px; border:1px solid #cbd8cf; border-radius:14px; background:#f4f8f4; }
+.match-heading { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+.match-word { margin:12px 0; padding:14px; text-align:center; font-size:24px; font-weight:700; border-radius:10px; background:#fff; color:#28583e; }
+.match-answers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.match-answers button { min-height:42px; background:#fff; color:#333; border:1px solid #b9c9bd; }
+.match-answers button:disabled { opacity:.75; }
+.match-answers button.match-correct { background:#d9efdf; border-color:#4b9b62; }
+.match-answers button.match-wrong { background:#f8dddd; border-color:#c66; }
+@media(max-width:480px) { .vocabulary-match { padding:10px; } .match-answers { grid-template-columns:1fr; } }
 body.vocabulary-view .container > section:not(.reader-section) { display:none !important; }
 body.vocabulary-view .reader-section > *:not(.vocab-page) { display:none !important; }
 body.vocabulary-view .reader-section .vocab-page { display:block !important; }
@@ -753,6 +762,20 @@ body.reading-view #story.theme-medium .story-page {
       <input id="vocabularySearch" type="search" placeholder="Search vocabulary..." oninput="showVocabulary(this.value)" aria-label="Search vocabulary">
     </div>
 
+    <div class="controls" style="margin:10px 0">
+      <button class="blue" type="button" onclick="startVocabularyMatch()">🎯 Match Vocabulary</button>
+    </div>
+    <div id="vocabularyMatch" class="vocabulary-match" style="display:none" aria-live="polite">
+      <div class="match-heading"><strong>Match the meaning</strong><span id="matchScore">0 correct</span></div>
+      <p class="small">Choose the correct Arabic meaning:</p>
+      <div id="matchWord" class="match-word"></div>
+      <div id="matchAnswers" class="match-answers"></div>
+      <p id="matchFeedback" class="small" role="status"></p>
+      <div class="controls">
+        <button type="button" class="blue" id="matchNext" onclick="nextVocabularyMatch()" style="display:none">Next Word →</button>
+        <button type="button" onclick="closeVocabularyMatch()">Close Match</button>
+      </div>
+    </div>
     <div id="vocabulary"></div>
 
     <div class="controls">
@@ -1736,6 +1759,75 @@ function showVocabulary(searchTerm = "") {
   });
 
   area.appendChild(table);
+}
+
+let vocabularyMatchPool = [];
+let vocabularyMatchCurrent = null;
+let vocabularyMatchScore = 0;
+let vocabularyMatchAnswered = false;
+
+function startVocabularyMatch() {
+  const panel = document.getElementById("vocabularyMatch");
+  if (savedWords.length < 2) {
+    alert("احفظ كلمتين على الأقل لتبدأ لعبة المطابقة.");
+    return;
+  }
+  panel.style.display = "block";
+  vocabularyMatchPool = savedWords.filter(w => w.word && w.meaning);
+  vocabularyMatchScore = 0;
+  nextVocabularyMatch();
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function nextVocabularyMatch() {
+  if (vocabularyMatchPool.length < 2) return;
+  vocabularyMatchAnswered = false;
+  const previousWord = vocabularyMatchCurrent?.word;
+  const candidates = vocabularyMatchPool.filter(w => w.word !== previousWord);
+  vocabularyMatchCurrent = candidates[Math.floor(Math.random() * candidates.length)];
+  const distractors = vocabularyMatchPool
+    .filter(w => w.word !== vocabularyMatchCurrent.word && w.meaning !== vocabularyMatchCurrent.meaning);
+  distractors.sort(() => Math.random() - 0.5);
+  const options = [vocabularyMatchCurrent, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5);
+  const word = document.getElementById("matchWord");
+  const answers = document.getElementById("matchAnswers");
+  const feedback = document.getElementById("matchFeedback");
+  const next = document.getElementById("matchNext");
+  document.getElementById("matchScore").textContent = vocabularyMatchScore + " correct";
+  word.textContent = vocabularyMatchCurrent.word;
+  answers.replaceChildren();
+  feedback.textContent = "";
+  next.style.display = "none";
+  options.forEach(option => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = option.meaning;
+    button.onclick = () => checkVocabularyMatch(button, option);
+    answers.appendChild(button);
+  });
+}
+
+function checkVocabularyMatch(button, option) {
+  if (vocabularyMatchAnswered) return;
+  vocabularyMatchAnswered = true;
+  const correct = option.word === vocabularyMatchCurrent.word;
+  document.querySelectorAll("#matchAnswers button").forEach(b => {
+    b.disabled = true;
+    if (b.textContent === vocabularyMatchCurrent.meaning) b.classList.add("match-correct");
+  });
+  if (correct) {
+    vocabularyMatchScore++;
+    document.getElementById("matchFeedback").textContent = "✓ Correct! أحسنت!";
+  } else {
+    button.classList.add("match-wrong");
+    document.getElementById("matchFeedback").textContent = "✗ الصحيح: " + vocabularyMatchCurrent.meaning;
+  }
+  document.getElementById("matchScore").textContent = vocabularyMatchScore + " correct";
+  document.getElementById("matchNext").style.display = "inline-block";
+}
+
+function closeVocabularyMatch() {
+  document.getElementById("vocabularyMatch").style.display = "none";
 }
 
 function exportWords() {
