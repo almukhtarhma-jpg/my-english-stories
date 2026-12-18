@@ -591,6 +591,18 @@ body.reading-view #story.theme-medium .story-page-number {
   color: #77736b !important;
   border-top-color: rgba(80,75,65,.2) !important;
 }
+/* Distinguish Light and Medium reading backgrounds clearly. */
+body.reading-view #story:not(.theme-medium):not(.theme-dark),
+body.reading-view #story:not(.theme-medium):not(.theme-dark) .story-page {
+  background-color: #fffdf8 !important;
+}
+body.reading-view #story.theme-medium,
+body.reading-view #story.theme-medium .story-page {
+  background-color: #d6d3cc !important;
+}
+body.reading-view #story.theme-medium .story-page {
+  background-image: none !important;
+}
 /* Keep light reading text crisp and readable. */
 #story:not(.theme-medium):not(.theme-dark),
 #story:not(.theme-medium):not(.theme-dark) .story-page,
