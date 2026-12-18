@@ -563,8 +563,7 @@ function loadVoices() {
   voices = speechSynthesis.getVoices();
 
   const englishVoices = voices.filter(v =>
-    v.lang.toLowerCase().startsWith("en") &&
-    !/google/i.test(v.name)
+    v.lang.toLowerCase().startsWith("en")
   );
 
   // Put voices commonly associated with clearer, more natural narration first.
