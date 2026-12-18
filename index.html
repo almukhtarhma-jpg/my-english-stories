@@ -424,6 +424,8 @@ body.vocabulary-view .reader-section > *:not(.vocab-page) { display:none !import
 body.vocabulary-view .reader-section .vocab-page { display:block !important; }
 body.reading-view .container > section:not(.reader-section) { display:none !important; }
 body.reading-view .reader-section .vocab-page { display:none !important; }
+body.input-view .container > section.reader-section { display:none !important; }
+body.input-view .container > section:not(.reader-section) { display:block !important; }
 body.reading-view .reader-section .audio-toolbar { display:none !important; }
 /* Portrait book layout for focused reading. */
 body.reading-view .container {
@@ -551,6 +553,7 @@ footer {
 <div class="container">
 
   <nav class="app-page-nav" aria-label="Main pages">
+    <button type="button" onclick="setAppPage('input')">＋ Add Text</button>
     <button type="button" onclick="setAppPage('reading')">📖 Reading</button>
     <button type="button" class="blue" onclick="setAppPage('vocabulary')">⭐ My Vocabulary</button>
   </nav>
@@ -1538,6 +1541,7 @@ function stopStory() {
 function setAppPage(page) {
   document.body.classList.toggle("vocabulary-view", page === "vocabulary");
   document.body.classList.toggle("reading-view", page === "reading");
+  document.body.classList.toggle("input-view", page === "input");
   if (page === "vocabulary") showVocabulary();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
