@@ -387,6 +387,27 @@ section.reader-section .controls .theme-button { min-width:0 !important; min-hei
   direction: rtl;
   font-size: 18px;
 }
+.app-page-nav {
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin:0 0 16px;
+  flex-wrap:wrap;
+}
+.app-page-nav button { min-width:145px; }
+.vocabulary-tools {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:12px 0;
+}
+.vocabulary-tools input { flex:1 1 220px; margin:0; }
+.vocab-page { min-height:55vh; }
+body.vocabulary-view .container > section:not(.reader-section) { display:none !important; }
+body.vocabulary-view .reader-section > *:not(.vocab-page) { display:none !important; }
+body.vocabulary-view .reader-section .vocab-page { display:block !important; }
 table {
   width: 100%;
   border-collapse: separate;
@@ -461,6 +482,11 @@ footer {
 
 <div class="container">
 
+  <nav class="app-page-nav" aria-label="Main pages">
+    <button type="button" onclick="setAppPage('reading')">📖 Reading</button>
+    <button type="button" class="blue" onclick="setAppPage('vocabulary')">⭐ My Vocabulary</button>
+  </nav>
+
   <section class="card">
     <h2>📝 Add Your Text</h2>
     <textarea id="storyInput"
@@ -521,11 +547,13 @@ footer {
 </div>
 
 
-  <section class="card">
+  <section class="card vocab-page" style="display:none">
     <h2>⭐ My Vocabulary – قاموسي الشخصي</h2>
-    <p class="small">
-      احفظي الكلمات الجديدة وعودي إليها متى أردتِ.
-    </p>
+    <p class="small">كلماتك المحفوظة مرتبة من الأحدث إلى الأقدم.</p>
+    <div class="vocabulary-tools">
+      <strong id="vocabularyCount">0 words saved</strong>
+      <input id="vocabularySearch" type="search" placeholder="Search vocabulary..." oninput="showVocabulary(this.value)" aria-label="Search vocabulary">
+    </div>
 
     <div id="vocabulary"></div>
 
@@ -536,6 +564,9 @@ footer {
       <button class="red" onclick="clearDifficultWords()">
         🗑️ Clear Difficult Words
       </button>
+    </div>
+    <div class="controls">
+      <button type="button" onclick="setAppPage('reading')">← Back to Reading</button>
     </div>
   </section>
 
@@ -1395,64 +1426,75 @@ function stopStory() {
   currentSpeechUtterance = null;
 }
 
-function showVocabulary() {
+function setAppPage(page) {
+  document.body.classList.toggle("vocabulary-view", page === "vocabulary");
+  if (page === "vocabulary") {
+    showVocabulary();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function showVocabulary(searchTerm = "") {
   const area = document.getElementById("vocabulary");
+  const count = document.getElementById("vocabularyCount");
+  if (!area) return;
   area.replaceChildren();
 
-  const storyList = savedWords.slice();
+  const query = String(searchTerm).trim().toLowerCase();
+  const newestFirst = savedWords.slice().reverse();
+  if (count) count.textContent = savedWords.length + (savedWords.length === 1 ? " word saved" : " words saved");
 
-  if (!storyList.length) {
-    area.innerHTML =
-      '<p class="empty">لم تحفظي كلمات بعد. اضغطي على أي كلمة في القصة لإضافتها إلى قاموسك.</p>';
+  const visibleWords = newestFirst.filter(item =>
+    String(item.word || "").toLowerCase().includes(query) ||
+    String(item.meaning || "").toLowerCase().includes(query)
+  );
+
+  if (!visibleWords.length) {
+    area.innerHTML = savedWords.length
+      ? '<p class="empty">No matching words found.</p>'
+      : '<p class="empty">لم تحفظ كلمات بعد. اضغط على أي كلمة في النص لإضافتها إلى قاموسك.</p>';
     return;
   }
 
   const table = document.createElement("table");
   const head = document.createElement("tr");
-
   ["English", "العربية", "استماع / حذف"].forEach(label => {
     const th = document.createElement("th");
     th.textContent = label;
     head.appendChild(th);
   });
-
   table.appendChild(head);
 
-  storyList.forEach(item => {
+  visibleWords.forEach(item => {
     const row = document.createElement("tr");
-
     const word = document.createElement("td");
     word.textContent = item.word;
-
     const meaning = document.createElement("td");
     meaning.textContent = item.meaning;
-
     const action = document.createElement("td");
 
     const listenBtn = document.createElement("button");
     listenBtn.className = "blue";
     listenBtn.type = "button";
-    listenBtn.textContent = "🔊 استماع";
-    listenBtn.title = "استمع إلى نطق الكلمة الإنجليزية";
+    listenBtn.textContent = "🔊 Listen";
+    listenBtn.title = "Listen to the English pronunciation";
     listenBtn.onclick = () => speakWord(item.word);
 
-    const btn = document.createElement("button");
-    btn.className = "red";
-    btn.textContent = "حذف";
-
-    btn.onclick = () => {
-      savedWords = savedWords.filter(
-        w => w.word.toLowerCase() !== item.word.toLowerCase()
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "red";
+    deleteBtn.type = "button";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.onclick = () => {
+      savedWords = savedWords.filter(w =>
+        w.word.toLowerCase() !== item.word.toLowerCase()
       );
-
-      localStorage.setItem(
-        "myVocabulary", JSON.stringify(savedWords)
-      );
-
-      showVocabulary();
+      localStorage.setItem("myVocabulary", JSON.stringify(savedWords));
+      showVocabulary(document.getElementById("vocabularySearch")?.value || "");
     };
 
-    action.append(listenBtn, btn);
+    action.append(listenBtn, deleteBtn);
     row.append(word, meaning, action);
     table.appendChild(row);
   });
