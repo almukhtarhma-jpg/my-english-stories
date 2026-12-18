@@ -151,8 +151,16 @@ button:focus-visible {
   outline: 3px solid rgba(40,118,83,.25);
   outline-offset: 2px;
 }
-.blue { background: #527b91; }
-.blue:hover { background: #3e6479; }
+/* Use the same calm green palette across all primary buttons. */
+.blue {
+  background: #cbd8ce !important;
+  color: #304b3a !important;
+  border: 1px solid #aebfaf !important;
+}
+.blue:hover {
+  background: #bdcdbf !important;
+  color: #263f31 !important;
+}
 .red { background: #a64e4e; }
 .red:hover { background: #873b3b; }
 .reader-section { padding-top: 20px; }
