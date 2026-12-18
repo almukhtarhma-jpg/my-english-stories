@@ -426,7 +426,55 @@ body.reading-view .container > section:not(.reader-section) { display:none !impo
 body.reading-view .reader-section .vocab-page { display:none !important; }
 body.input-view .container > section.reader-section { display:none !important; }
 body.input-view .container > section:not(.reader-section) { display:block !important; }
-body.reading-view .reader-section .audio-toolbar { display:none !important; }
+body.reading-view .reader-section .audio-toolbar {
+  display:flex !important;
+  width:100%;
+  max-width:800px;
+  gap:5px;
+  margin:4px auto 10px;
+  padding:5px 8px;
+  border-radius:14px;
+  box-shadow:0 2px 5px rgba(0,0,0,.08);
+}
+body.reading-view .reader-section .audio-toolbar button {
+  min-width:30px;
+  min-height:30px;
+  padding:4px 8px;
+  font-size:12px;
+}
+body.reading-view .reader-section .audio-toolbar .audio-play { min-width:62px; }
+body.reading-view .reader-section .audio-toolbar .audio-label,
+body.reading-view .reader-section .audio-toolbar .audio-volume { font-size:11px; }
+body.reading-view .reader-section .audio-toolbar input[type="range"] { width:58px; }
+body.reading-view .reader-section .audio-toolbar .audio-select {
+  min-width:58px;
+  max-width:115px;
+  padding:4px 6px;
+  font-size:11px;
+}
+body.reading-view .reader-section .audio-toolbar .audio-voice { max-width:115px; }
+@media (max-width:640px) {
+  body.reading-view .reader-section .audio-toolbar {
+    gap:4px;
+    padding:5px;
+    margin:2px auto 8px;
+  }
+  body.reading-view .reader-section .audio-toolbar button {
+    min-width:28px;
+    min-height:28px;
+    padding:4px 6px;
+    font-size:11px;
+  }
+  body.reading-view .reader-section .audio-toolbar .audio-play { min-width:55px; }
+  body.reading-view .reader-section .audio-toolbar input[type="range"] { width:48px; }
+  body.reading-view .reader-section .audio-toolbar .audio-select {
+    min-width:52px;
+    max-width:95px;
+    padding:4px;
+    font-size:10px;
+  }
+  body.reading-view .reader-section .audio-toolbar .audio-voice { max-width:95px; }
+}
 /* Portrait book layout for focused reading. */
 body.reading-view .container {
   width: min(100% - 24px, 1040px);
