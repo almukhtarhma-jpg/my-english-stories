@@ -1883,7 +1883,8 @@ function nextVocabularyMatch() {
 
   if (vocabularyMatchQueue.length === 0) {
     vocabularyMatchAnswered = true;
-    word.textContent = "🏆 " + vocabularyMatchScore + " / " + vocabularyMatchPool.length + " points";
+    const successPercent = Math.round((vocabularyMatchScore / vocabularyMatchPool.length) * 100);
+    word.textContent = "🏆 " + vocabularyMatchScore + " / " + vocabularyMatchPool.length + " points — " + successPercent + "%";
     word.style.direction = "ltr";
     word.style.unicodeBidi = "isolate";
     answers.replaceChildren();
