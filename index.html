@@ -1922,9 +1922,12 @@ function checkVocabularyMatch(button, option) {
   }
   document.getElementById("matchScore").textContent = vocabularyMatchScore + " points";
   const next = document.getElementById("matchNext");
-  next.textContent = vocabularyMatchQueue.length ? "Next Word →" : "Show Final Score";
-  next.onclick = nextVocabularyMatch;
-  next.style.display = "inline-block";
+  next.style.display = "none";
+
+  // Briefly show whether the answer was correct, then move on automatically.
+  window.setTimeout(() => {
+    nextVocabularyMatch();
+  }, 650);
 }
 
 function closeVocabularyMatch() {
