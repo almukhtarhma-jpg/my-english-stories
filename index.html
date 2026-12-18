@@ -844,6 +844,17 @@ body.input-view #storyInput:focus {
   body.input-view .app-page-nav button { min-height: 46px; }
 }
 
+
+/* مؤشر يوضح نقطة بداية تحديد النص */
+#selectionStartCaret {
+  position: fixed;
+  z-index: 99999;
+  width: 2px;
+  background: #43845c;
+  border-radius: 2px;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(67, 132, 92, 0.16);
+}
 </style>
 </head>
 
@@ -1282,8 +1293,58 @@ async function translateSelectedSentence() {
       }
     }, 120);
   });
+  let startCaret;
+  let caretHideTimer;
+  const hideStartCaret = () => {
+    if (startCaret) {
+      startCaret.remove();
+      startCaret = null;
+    }
+    clearTimeout(caretHideTimer);
+  };
+  const showStartCaret = event => {
+    hideStartCaret();
+    if (!storyArea.contains(event.target) || event.button !== 0) return;
+
+    let range = null;
+    if (document.caretRangeFromPoint) {
+      range = document.caretRangeFromPoint(event.clientX, event.clientY);
+    } else if (document.caretPositionFromPoint) {
+      const position = document.caretPositionFromPoint(event.clientX, event.clientY);
+      if (position) {
+        range = document.createRange();
+        range.setStart(position.offsetNode, position.offset);
+        range.collapse(true);
+      }
+    }
+    if (!range || !storyArea.contains(range.startContainer)) return;
+
+    range.collapse(true);
+    const rect = range.getBoundingClientRect();
+    const parent = range.startContainer.nodeType === Node.ELEMENT_NODE
+      ? range.startContainer
+      : range.startContainer.parentElement;
+    const lineHeight = parent ? parseFloat(getComputedStyle(parent).lineHeight) : 0;
+    const height = rect.height || (Number.isFinite(lineHeight) ? lineHeight : 22);
+
+    startCaret = document.createElement("span");
+    startCaret.id = "selectionStartCaret";
+    startCaret.setAttribute("aria-hidden", "true");
+    startCaret.style.left = rect.left + "px";
+    startCaret.style.top = (rect.height ? rect.top : event.clientY - height / 2) + "px";
+    startCaret.style.height = Math.max(16, height) + "px";
+    document.body.appendChild(startCaret);
+  };
+
+  storyArea.addEventListener("pointerdown", showStartCaret);
+  document.addEventListener("pointerup", () => {
+    if (startCaret) caretHideTimer = setTimeout(hideStartCaret, 500);
+  });
+  document.addEventListener("pointercancel", hideStartCaret);
+
   document.addEventListener("pointerdown", event => {
     if (!storyArea.contains(event.target)) {
+      hideStartCaret();
       storyArea.querySelectorAll(".sentence-translation").forEach(item => item.remove());
       lastSelection = "";
     }
