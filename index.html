@@ -408,6 +408,8 @@ section.reader-section .controls .theme-button { min-width:0 !important; min-hei
 body.vocabulary-view .container > section:not(.reader-section) { display:none !important; }
 body.vocabulary-view .reader-section > *:not(.vocab-page) { display:none !important; }
 body.vocabulary-view .reader-section .vocab-page { display:block !important; }
+body.reading-view .container > section:not(.reader-section) { display:none !important; }
+body.reading-view .reader-section .vocab-page { display:none !important; }
 table {
   width: 100%;
   border-collapse: separate;
@@ -1355,6 +1357,7 @@ function showStory() {
 
   if (storyPages.length) setStoryPage(0);
   else updatePageNavigation();
+  setAppPage("reading");
 }
 
 let currentSpeechUtterance = null;
@@ -1428,12 +1431,9 @@ function stopStory() {
 
 function setAppPage(page) {
   document.body.classList.toggle("vocabulary-view", page === "vocabulary");
-  if (page === "vocabulary") {
-    showVocabulary();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } else {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  document.body.classList.toggle("reading-view", page === "reading");
+  if (page === "vocabulary") showVocabulary();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function showVocabulary(searchTerm = "") {
