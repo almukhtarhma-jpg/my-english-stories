@@ -351,7 +351,7 @@ section.reader-section .controls .theme-button { min-width:0 !important; min-hei
   flex-direction: column-reverse;
   align-items: center;
   vertical-align: baseline;
-  margin: 0;
+  margin: 0 .24em 0 0;
   padding: 0;
   cursor: pointer;
   border: 0;
@@ -1332,7 +1332,6 @@ function showStory() {
   let position = 0;
   let page = null;
   let pageContent = null;
-  let pendingSpace = "";
 
   function createPage() {
     if (page) page.classList.remove("active");
@@ -1350,10 +1349,7 @@ function showStory() {
     const start = position;
     position += part.length;
 
-    if (/^\\s+$/.test(part)) {
-      pendingSpace += part;
-      return;
-    }
+    if (/^\\s+$/.test(part)) return;
 
     const clean = part.replace(
       /^[^\\p{L}']+|[^\\p{L}']+$/gu, ""
@@ -1361,8 +1357,7 @@ function showStory() {
 
     if (!clean) {
       if (!page) createPage();
-      pageContent.appendChild(document.createTextNode(pendingSpace + part));
-      pendingSpace = "";
+      pageContent.appendChild(document.createTextNode(part));
       return;
     }
 
@@ -1386,24 +1381,17 @@ function showStory() {
       }, 350);
     });
 
-    const spacer = document.createTextNode(pendingSpace);
-    pendingSpace = "";
-    pageContent.appendChild(spacer);
     pageContent.appendChild(span);
 
     // Measure the real rendered page height, including the current font and screen width.
     if (pageContent.scrollHeight > pageContent.clientHeight + 1 && pageContent.querySelectorAll(".word").length > 1) {
       pageContent.removeChild(span);
-      pageContent.removeChild(spacer);
       createPage();
       span.dataset.page = storyPages.length - 1;
       pageContent.appendChild(span);
     }
   });
 
-  if (pendingSpace && pageContent) {
-    pageContent.appendChild(document.createTextNode(pendingSpace));
-  }
 
   storyPages.forEach((storyPage, index) => {
     const pageNumber = document.createElement("div");
