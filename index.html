@@ -759,6 +759,91 @@ body.reading-view .reader-section .audio-toolbar .audio-volume {
   color: #315641 !important;
 }
 
+
+/* Modern home-page polish: visual only, preserving existing app behavior. */
+body.input-view header {
+  padding: 48px 18px 52px;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255,255,255,.13), transparent 25%),
+    linear-gradient(128deg, #173f2d 0%, #286b49 58%, #43845c 100%);
+}
+body.input-view header::before {
+  content: "READ  •  LISTEN  •  LEARN";
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 12px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 999px;
+  color: rgba(255,255,255,.92);
+  background: rgba(255,255,255,.09);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+body.input-view header h1 { font-size: clamp(29px, 4.5vw, 42px); }
+body.input-view header p:last-child { margin-top: 10px; font-size: 15px; }
+body.input-view .container { margin-top: 25px; }
+body.input-view .app-page-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+}
+body.input-view .app-page-nav button {
+  min-width: 0;
+  min-height: 58px;
+  padding: 12px 14px;
+  border: 1px solid #c9dbce;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #ffffff, #edf5ef);
+  color: #24543a;
+  box-shadow: 0 5px 15px rgba(27,62,43,.07);
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+body.input-view .app-page-nav button:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(145deg, #f7fbf8, #e1eee4);
+  box-shadow: 0 8px 18px rgba(27,62,43,.12);
+}
+body.input-view .container > section.card:not(.reader-section) {
+  border: 1px solid #dce8df;
+  border-radius: 20px;
+  box-shadow: 0 12px 30px rgba(27,62,43,.08);
+}
+body.input-view .container > section.card:not(.reader-section) h2 {
+  font-size: 21px;
+}
+body.input-view #storyInput {
+  border: 1px solid #cbdccf;
+  border-radius: 13px;
+  background: #fbfdfb;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+body.input-view #storyInput:focus {
+  outline: none;
+  border-color: #6b9b79;
+  box-shadow: 0 0 0 3px rgba(67,132,92,.13);
+}
+@media (max-width: 640px) {
+  body.input-view header { padding: 38px 14px 42px; }
+  body.input-view .container { width: min(100% - 22px, 980px); margin-top: 18px; }
+  body.input-view .app-page-nav { gap: 8px; }
+  body.input-view .app-page-nav button {
+    min-height: 60px;
+    padding: 9px 5px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+}
+@media (max-width: 360px) {
+  body.input-view .app-page-nav { grid-template-columns: 1fr; }
+  body.input-view .app-page-nav button { min-height: 46px; }
+}
+
 </style>
 </head>
 
