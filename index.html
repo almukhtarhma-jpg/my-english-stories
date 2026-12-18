@@ -1348,7 +1348,7 @@ function listenStory() {
     return;
   }
 
-  // اقرأ الصفحة المفتوحة فقط، ولا تبدأ من أول القصة كل مرة.
+  // Read only the currently open page.
   const page = storyPages[currentStoryPage];
   const pageWords = page ? page.querySelectorAll(".word") : [];
   if (!pageWords.length) {
@@ -1367,12 +1367,8 @@ function listenStory() {
   currentSpeechUtterance = speech;
   speech.volume = Number(document.getElementById("storyVolume").value);
 
-  const selectedName =
-    document.getElementById("voiceSelect").value;
-
-  const selectedVoice = voices.find(
-    v => v.name === selectedName
-  );
+  const selectedName = document.getElementById("voiceSelect").value;
+  const selectedVoice = voices.find(v => v.name === selectedName);
 
   if (selectedVoice) {
     speech.voice = selectedVoice;
@@ -1382,121 +1378,6 @@ function listenStory() {
   }
 
   speech.rate = Number(document.getElementById("speechSpeed")?.value || 0.85);
-
-  let receivedNativeBoundary = false;
-  let fallbackTimer = null;
-  let fallbackIndex = 0;
-  let fallbackStarted = false;
-
-  function highlightWord(span) {
-    if (!span) return;
-    document.querySelectorAll("#story .word.active-word").forEach(
-      item => item.classList.remove("active-word")
-    );
-    span.classList.add("active-word");
-
-    const word = span.dataset.word.toLowerCase();
-    const saved = savedWords.find(item => item.word.toLowerCase() === word);
-    const translationBox = document.getElementById("liveTranslation");
-    if (translationBox) translationBox.textContent = saved ? saved.meaning : "";
-  }
-
-  function scheduleFallbackStep() {
-    if (receivedNativeBoundary || !fallbackStarted || !speechSynthesis.speaking || speechSynthesis.paused) return;
-    if (fallbackTimer) clearTimeout(fallbackTimer);
-
-    fallbackTimer = setTimeout(() => {
-      fallbackTimer = null;
-      if (receivedNativeBoundary || !speechSynthesis.speaking || speechSynthesis.paused) return;
-      if (fallbackIndex >= pageWords.length) return;
-
-      const span = pageWords[fallbackIndex++];
-      highlightWord(span);
-
-      // Estimate word duration; punctuation adds a short pause.
-      const raw = span.textContent || "";
-      const clean = span.dataset.word || raw;
-      const punctuation = /[.!?]["')\]]*$/.test(raw) ? 520
-        : /[,;:]["')\]]*$/.test(raw) ? 260 : 0;
-      const delay = Math.max(190, Math.min(850, (clean.length * 82 + 115) / speech.rate + punctuation));
-      scheduleFallbackStepAfter(delay);
-    }, 0);
-  }
-
-  function scheduleFallbackStepAfter(delay) {
-    if (receivedNativeBoundary || !fallbackStarted || !speechSynthesis.speaking || speechSynthesis.paused) return;
-    if (fallbackTimer) clearTimeout(fallbackTimer);
-    fallbackTimer = setTimeout(() => {
-      fallbackTimer = null;
-      if (receivedNativeBoundary || !speechSynthesis.speaking || speechSynthesis.paused) return;
-      if (fallbackIndex >= pageWords.length) return;
-
-      const span = pageWords[fallbackIndex++];
-      highlightWord(span);
-
-      const raw = span.textContent || "";
-      const clean = span.dataset.word || raw;
-      const punctuation = /[.!?]["')\]]*$/.test(raw) ? 520
-        : /[,;:]["')\]]*$/.test(raw) ? 260 : 0;
-      const delay = Math.max(190, Math.min(850, (clean.length * 82 + 115) / speech.rate + punctuation));
-      scheduleFallbackStepAfter(delay);
-    }, delay);
-  }
-
-  function runFallbackHighlight() {
-    if (fallbackStarted || receivedNativeBoundary) return;
-    fallbackStarted = true;
-    scheduleFallbackStepAfter(0);
-  }
-
-  speech.onboundary = function(event) {
-    const charIndex = Number(event.charIndex);
-    if (!Number.isFinite(charIndex)) return;
-
-    const position = pageStart + charIndex;
-    let matchedIndex = -1;
-
-    for (let i = 0; i < pageWords.length; i++) {
-      const span = pageWords[i];
-      const start = Number(span.dataset.start);
-      const end = Number(span.dataset.end);
-      if (position >= start && position < end) {
-        matchedIndex = i;
-        break;
-      }
-    }
-    if (matchedIndex < 0) return;
-
-    // A native word boundary is more accurate than estimated timing.
-    if (event.name && event.name !== "word") return;
-    receivedNativeBoundary = true;
-    if (fallbackTimer) clearTimeout(fallbackTimer);
-    highlightWord(pageWords[matchedIndex]);
-  };
-
-  // Start the estimate with the voice itself, not after an arbitrary delay.
-  speech.onstart = function() {
-    runFallbackHighlight();
-  };
-
-  speech.onpause = function() {
-    if (fallbackTimer) clearTimeout(fallbackTimer);
-    fallbackTimer = null;
-  };
-
-  speech.onresume = function() {
-    if (fallbackStarted && !receivedNativeBoundary) scheduleFallbackStepAfter(0);
-  };
-
-  speech.onend = function() {
-    if (fallbackTimer) clearTimeout(fallbackTimer);
-    pageWords.forEach(span => span.classList.remove("active-word"));
-  };
-
-  speech.onerror = function() {
-    if (fallbackTimer) clearTimeout(fallbackTimer);
-    pageWords.forEach(span => span.classList.remove("active-word"));
-  };
   speechSynthesis.speak(speech);
 }
 
