@@ -1873,7 +1873,7 @@ function nextVocabularyMatch() {
 
   if (vocabularyMatchQueue.length === 0) {
     vocabularyMatchAnswered = true;
-    word.textContent = "🏆 Game completed!";
+    word.textContent = "🏆 " + vocabularyMatchScore + " / " + vocabularyMatchPool.length + " points";
     answers.replaceChildren();
     feedback.textContent = "Your score: " + vocabularyMatchScore + " / " + vocabularyMatchPool.length + " points";
     document.getElementById("matchScore").textContent = vocabularyMatchScore + " / " + vocabularyMatchPool.length + " points";
