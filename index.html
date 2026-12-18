@@ -1861,6 +1861,9 @@ function startVocabularyMatch() {
   vocabularyMatchQueue = vocabularyMatchPool.slice().sort(() => Math.random() - 0.5);
   vocabularyMatchScore = 0;
   vocabularyMatchCurrent = null;
+  const scoreDisplay = document.getElementById("matchScore");
+  scoreDisplay.style.display = "inline";
+  scoreDisplay.textContent = "0 points";
   nextVocabularyMatch();
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
