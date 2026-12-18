@@ -429,7 +429,7 @@ section.reader-section .controls .theme-button { min-width:0 !important; min-hei
 .vocab-page { min-height:55vh; }
 .vocabulary-match { margin:12px 0 18px; padding:14px; border:1px solid #cbd8cf; border-radius:14px; background:#f4f8f4; }
 .match-heading { display:flex; justify-content:space-between; gap:10px; align-items:center; }
-.match-word { margin:12px 0; padding:14px; text-align:center; font-size:24px; font-weight:700; border-radius:10px; background:#fff; color:#28583e; }
+.match-word { margin:12px 0; padding:14px; text-align:center; font-size:24px; font-weight:700; border-radius:10px; background:#fff; color:#28583e; direction:ltr; unicode-bidi:isolate; }
 .match-answers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .match-answers button { min-height:42px; background:#fff; color:#333; border:1px solid #b9c9bd; }
 .match-answers button:disabled { opacity:.75; }
@@ -1874,9 +1874,12 @@ function nextVocabularyMatch() {
   if (vocabularyMatchQueue.length === 0) {
     vocabularyMatchAnswered = true;
     word.textContent = "🏆 " + vocabularyMatchScore + " / " + vocabularyMatchPool.length + " points";
+    word.style.direction = "ltr";
+    word.style.unicodeBidi = "isolate";
     answers.replaceChildren();
-    feedback.textContent = "Your score: " + vocabularyMatchScore + " / " + vocabularyMatchPool.length + " points";
-    document.getElementById("matchScore").textContent = vocabularyMatchScore + " / " + vocabularyMatchPool.length + " points";
+    feedback.textContent = "";
+    document.getElementById("matchScore").textContent = "";
+    document.getElementById("matchScore").style.display = "none";
     next.textContent = "Play Again ↻";
     next.style.display = "inline-block";
     next.onclick = startVocabularyMatch;
