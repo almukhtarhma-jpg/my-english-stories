@@ -606,6 +606,7 @@ footer {
     </div>
  <div id="story">Your text will appear here...</div>
     <div class="page-navigation" aria-label="Story page navigation">
+      <button class="page-arrow" id="firstPageBtn" type="button" onclick="goToFirstPage()" disabled aria-label="First page" title="First page">|‹</button>
       <button class="page-arrow" id="prevPageBtn" type="button" onclick="changeStoryPage(-1)" disabled aria-label="Previous page">‹</button>
       <span id="pageStatus">0 / 0</span>
       <button class="page-arrow" id="nextPageBtn" type="button" onclick="changeStoryPage(1)" disabled aria-label="Next page">›</button>
@@ -1310,9 +1311,11 @@ function saveReadingProgress() {
 function updatePageNavigation() {
   const total = storyPages.length;
   const status = document.getElementById("pageStatus");
+  const first = document.getElementById("firstPageBtn");
   const prev = document.getElementById("prevPageBtn");
   const next = document.getElementById("nextPageBtn");
   if (status) status.textContent = total ? "Page " + (currentStoryPage + 1) + " of " + total : "Page 0 of 0";
+  if (first) first.disabled = total < 2 || currentStoryPage === 0;
   if (prev) prev.disabled = total < 2 || currentStoryPage === 0;
   if (next) next.disabled = total < 2 || currentStoryPage >= total - 1;
 }
