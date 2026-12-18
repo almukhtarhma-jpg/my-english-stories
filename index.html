@@ -660,25 +660,46 @@ body.reading-view #story.theme-medium .story-page {
 body.reading-view #story.theme-medium .story-page {
   background-image: none !important;
 }
-/* Distinct colors for the reading theme buttons. */
+/* Matching size and coordinated colors for reading theme buttons. */
+section.reader-section .controls .theme-button {
+  width: 88px !important;
+  min-width: 88px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 6px 8px !important;
+  border-radius: 9px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
 .theme-light-button {
-  background: #fffdf5 !important;
-  color: #594b35 !important;
-  border: 1px solid #d8c9a9 !important;
+  background: #e8eee8 !important;
+  color: #365542 !important;
+  border: 1px solid #c4d2c5 !important;
 }
-.theme-light-button:hover { background: #f3ead7 !important; }
+.theme-light-button:hover { background: #dce7dc !important; }
 .theme-medium-button {
-  background: #bdbab2 !important;
-  color: #30302e !important;
-  border: 1px solid #99958c !important;
+  background: #cbd8ce !important;
+  color: #304b3a !important;
+  border: 1px solid #aebfaf !important;
 }
-.theme-medium-button:hover { background: #aaa69d !important; }
+.theme-medium-button:hover { background: #bdcdbf !important; }
 .theme-dark-button {
-  background: #30343b !important;
-  color: #f5f3ed !important;
-  border: 1px solid #202329 !important;
+  background: #aebfb2 !important;
+  color: #263f31 !important;
+  border: 1px solid #8da493 !important;
 }
-.theme-dark-button:hover { background: #454b55 !important; }
+.theme-dark-button:hover { background: #9fb3a5 !important; }
+@media (max-width:640px) {
+  section.reader-section .controls .theme-button {
+    width: 78px !important;
+    min-width: 78px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 5px 6px !important;
+    font-size: 12px !important;
+  }
+}
 
 /* Keep light reading text crisp and readable. */
 #story:not(.theme-medium):not(.theme-dark),
