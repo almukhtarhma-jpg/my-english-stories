@@ -540,6 +540,28 @@ footer {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 
+/* Preserve dark mode colors in the portrait reading layout. */
+body.reading-view #story.theme-dark {
+  background: #25282d !important;
+  color: #e7e5df !important;
+  border-color: #41454d !important;
+  box-shadow: 0 9px 26px rgba(0,0,0,.3), inset 8px 0 14px rgba(0,0,0,.12) !important;
+}
+body.reading-view #story.theme-dark .story-page {
+  background: linear-gradient(90deg,rgba(255,255,255,.035),transparent 5%,transparent 96%,rgba(255,255,255,.02)) !important;
+  color: #e7e5df !important;
+  border-left-color: rgba(255,255,255,.08) !important;
+}
+body.reading-view #story.theme-dark .word {
+  color: #e7e5df !important;
+}
+body.reading-view #story.theme-dark .inline-meaning {
+  color: #b7d8bf !important;
+}
+body.reading-view #story.theme-dark .story-page-number {
+  color: #aaa !important;
+  border-top-color: rgba(255,255,255,.15) !important;
+}
 /* Keep light reading text crisp and readable. */
 #story:not(.theme-medium):not(.theme-dark),
 #story:not(.theme-medium):not(.theme-dark) .story-page,
