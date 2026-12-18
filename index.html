@@ -1762,42 +1762,58 @@ function showVocabulary(searchTerm = "") {
 }
 
 let vocabularyMatchPool = [];
+let vocabularyMatchQueue = [];
 let vocabularyMatchCurrent = null;
 let vocabularyMatchScore = 0;
 let vocabularyMatchAnswered = false;
 
 function startVocabularyMatch() {
   const panel = document.getElementById("vocabularyMatch");
-  if (savedWords.length < 2) {
+  const validWords = savedWords.filter(w => w.word && w.meaning);
+  if (validWords.length < 2) {
     alert("احفظ كلمتين على الأقل لتبدأ لعبة المطابقة.");
     return;
   }
   panel.style.display = "block";
-  vocabularyMatchPool = savedWords.filter(w => w.word && w.meaning);
+  vocabularyMatchPool = validWords.slice();
+  vocabularyMatchQueue = vocabularyMatchPool.slice().sort(() => Math.random() - 0.5);
   vocabularyMatchScore = 0;
+  vocabularyMatchCurrent = null;
   nextVocabularyMatch();
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function nextVocabularyMatch() {
-  if (vocabularyMatchPool.length < 2) return;
-  vocabularyMatchAnswered = false;
-  const previousWord = vocabularyMatchCurrent?.word;
-  const candidates = vocabularyMatchPool.filter(w => w.word !== previousWord);
-  vocabularyMatchCurrent = candidates[Math.floor(Math.random() * candidates.length)];
-  const distractors = vocabularyMatchPool
-    .filter(w => w.word !== vocabularyMatchCurrent.word && w.meaning !== vocabularyMatchCurrent.meaning);
-  distractors.sort(() => Math.random() - 0.5);
-  const options = [vocabularyMatchCurrent, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5);
   const word = document.getElementById("matchWord");
   const answers = document.getElementById("matchAnswers");
   const feedback = document.getElementById("matchFeedback");
   const next = document.getElementById("matchNext");
-  document.getElementById("matchScore").textContent = vocabularyMatchScore + " correct";
+
+  if (vocabularyMatchQueue.length === 0) {
+    vocabularyMatchAnswered = true;
+    word.textContent = "🏆 Game completed!";
+    answers.replaceChildren();
+    feedback.textContent = "Your score: " + vocabularyMatchScore + " / " + vocabularyMatchPool.length + " points";
+    document.getElementById("matchScore").textContent = vocabularyMatchScore + " / " + vocabularyMatchPool.length + " points";
+    next.textContent = "Play Again ↻";
+    next.style.display = "inline-block";
+    next.onclick = startVocabularyMatch;
+    return;
+  }
+
+  vocabularyMatchAnswered = false;
+  vocabularyMatchCurrent = vocabularyMatchQueue.shift();
+  const distractors = vocabularyMatchPool
+    .filter(w => w.word !== vocabularyMatchCurrent.word && w.meaning !== vocabularyMatchCurrent.meaning)
+    .sort(() => Math.random() - 0.5);
+  const options = [vocabularyMatchCurrent, ...distractors.slice(0, 3)].sort(() => Math.random() - 0.5);
+  document.getElementById("matchScore").textContent = vocabularyMatchScore + " points";
   word.textContent = vocabularyMatchCurrent.word;
   answers.replaceChildren();
   feedback.textContent = "";
   next.style.display = "none";
+  next.textContent = "Next Word →";
+  next.onclick = nextVocabularyMatch;
   options.forEach(option => {
     const button = document.createElement("button");
     button.type = "button";
@@ -1822,8 +1838,11 @@ function checkVocabularyMatch(button, option) {
     button.classList.add("match-wrong");
     document.getElementById("matchFeedback").textContent = "✗ الصحيح: " + vocabularyMatchCurrent.meaning;
   }
-  document.getElementById("matchScore").textContent = vocabularyMatchScore + " correct";
-  document.getElementById("matchNext").style.display = "inline-block";
+  document.getElementById("matchScore").textContent = vocabularyMatchScore + " points";
+  const next = document.getElementById("matchNext");
+  next.textContent = vocabularyMatchQueue.length ? "Next Word →" : "Show Final Score";
+  next.onclick = nextVocabularyMatch;
+  next.style.display = "inline-block";
 }
 
 function closeVocabularyMatch() {
