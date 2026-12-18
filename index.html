@@ -539,6 +539,21 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* Keep light reading text crisp and readable. */
+#story:not(.theme-medium):not(.theme-dark),
+#story:not(.theme-medium):not(.theme-dark) .story-page,
+#story:not(.theme-medium):not(.theme-dark) .story-page-content,
+#story:not(.theme-medium):not(.theme-dark) .word {
+  color: #382f25 !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+#story:not(.theme-medium):not(.theme-dark) .inline-meaning {
+  color: #47745a !important;
+  opacity: 1 !important;
+}
+
 </style>
 </head>
 
